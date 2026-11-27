@@ -1,0 +1,2977 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GAPLE 3D ONLINE — Multiplayer Firebase Arena</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --royal-950: #04142e;
+      --royal-900: #08224d;
+      --royal-800: #0e387a;
+      --royal-700: #1652b0;
+      --gold-300: #f8e08e;
+      --gold-400: #ebc454;
+      --gold-500: #d4af37;
+      --gold-600: #aa851e;
+      --crimson: #dc143c;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--royal-950);
+      color: #ffffff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
+    }
+
+    .hidden { display: none !important; }
+
+    .glass-panel {
+      background: rgba(6, 26, 61, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fff;
+      font-family: inherit;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-300), var(--gold-400) 45%, var(--gold-600));
+      color: var(--royal-950);
+      box-shadow: 0 0 22px rgba(212, 175, 55, 0.35);
+      font-weight: 800;
+    }
+
+    .btn-glass {
+      background: rgba(14, 56, 122, 0.68);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: #04142e;
+      font-weight: 800;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(225, 29, 72, 0.45);
+    }
+
+    /* ================= SCREEN CONTAINERS ================= */
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    #screen-home {
+      background: radial-gradient(circle at top, #1652b0 0%, #08224d 55%, #04142e 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .topbar {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold-300), var(--gold-600));
+      color: var(--royal-950);
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.4);
+    }
+
+    .hero-box {
+      max-width: 540px;
+      width: 100%;
+      margin: auto;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--gold-300);
+      margin-bottom: 14px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+    }
+    .status-dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .status-dot.error { background: #f43f5e; }
+
+    .hero-title {
+      font-size: clamp(30px, 5vw, 46px);
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+    .hero-title span { color: var(--gold-400); }
+
+    .hero-sub {
+      font-size: 14px;
+      color: #bfdbfe;
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .menu-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .firebase-alert {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(225, 29, 72, 0.22);
+      border: 1px solid rgba(244, 63, 94, 0.6);
+      font-size: 12px;
+      color: #fecdd3;
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    /* ================= LOBBY SCREEN ================= */
+    #screen-lobby {
+      background: radial-gradient(circle at top, #1652b0 0%, #08224d 55%, #04142e 100%);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lobby-container {
+      max-width: 780px;
+      width: 100%;
+      margin: auto;
+    }
+
+    .seats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .seat-card {
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .seat-card.empty {
+      background: rgba(4, 20, 46, 0.52);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      box-shadow: none;
+    }
+
+    .avatar-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--royal-800);
+      border: 1.5px solid var(--gold-400);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--gold-300);
+      font-size: 15px;
+    }
+
+    .ready-tag {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .wait-tag {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    /* ================= 3D GAME ARENA ================= */
+    #screen-game {
+      overflow: hidden;
+      background: var(--royal-950);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    #seat-overlays {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .seat-badge-3d {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: rgba(4, 20, 46, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      transition: background 0.2s, transform 0.2s;
+      text-align: center;
+    }
+
+    .seat-badge-3d.active-turn {
+      background: var(--gold-500);
+      color: var(--royal-950);
+      border-color: #ffffff;
+      transform: translate(-50%, -50%) scale(1.08);
+    }
+
+    .seat-action-sub {
+      font-size: 10px;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    /* HUD LAYER */
+    #hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .scoreboard-card {
+      pointer-events: auto;
+      border-radius: 18px;
+      padding: 8px 14px;
+      max-width: 560px;
+      width: 100%;
+    }
+
+    .scoreboard-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-300);
+      margin-bottom: 6px;
+    }
+
+    .scoreboard-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .score-cell {
+      border-radius: 10px;
+      padding: 4px 6px;
+      background: rgba(4, 20, 46, 0.72);
+      border: 1px solid transparent;
+    }
+    .score-cell.is-me { border-color: rgba(212, 175, 55, 0.5); }
+    .score-cell.is-turn {
+      background: var(--gold-500);
+      color: var(--royal-950);
+    }
+
+    .hud-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin: auto 0;
+    }
+
+    .turn-banner {
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+    .turn-banner.my-turn {
+      background: var(--gold-500);
+      color: var(--royal-950);
+      animation: pulseGlow 1.5s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(212, 175, 55, 0.5); }
+      50% { box-shadow: 0 0 26px rgba(248, 224, 142, 0.95); }
+    }
+
+    .end-choice-bar {
+      pointer-events: auto;
+      padding: 10px 14px;
+      border-radius: 18px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .hud-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-box {
+      pointer-events: auto;
+      width: 275px;
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .chat-log {
+      height: 115px;
+      overflow-y: auto;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .chat-msg {
+      background: rgba(4, 20, 46, 0.78);
+      padding: 5px 8px;
+      border-radius: 8px;
+      word-break: break-word;
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.74);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      border-radius: 22px;
+      width: 100%;
+      max-width: 460px;
+      padding: 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #bfdbfe;
+      margin-bottom: 6px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--royal-950);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    /* ================= 2D FALLBACK BOARD ================= */
+    #fallback-2d {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      background: radial-gradient(circle at center, #1b65d1, #0a2b63);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 96px 16px 24px;
+    }
+
+    .board-2d-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: auto;
+      max-width: 820px;
+    }
+
+    .tile-2d {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+    .tile-2d.horiz { width: 62px; height: 36px; flex-direction: row; gap: 6px; }
+    .tile-2d.vert { width: 36px; height: 62px; flex-direction: column; gap: 2px; }
+    .tile-2d span { color: var(--crimson); }
+
+    .hand-2d {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hand-tile-2d {
+      width: 48px;
+      height: 82px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--crimson);
+      cursor: pointer;
+    }
+    .hand-tile-2d.dimmed { opacity: 0.45; cursor: not-allowed; }
+    .hand-tile-2d.selected {
+      border-color: var(--gold-400);
+      transform: translateY(-10px);
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.7);
+    }
+
+    /* TOAST */
+    #toast-banner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: var(--gold-500);
+      color: var(--royal-950);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .scoreboard-card { padding: 6px 8px; }
+      .score-cell { padding: 3px 4px; font-size: 11px; }
+      .chat-box { width: 225px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast-banner" class="hidden"></div>
+
+  <!-- ==================== 1. HOME SCREEN ==================== -->
+  <section id="screen-home" class="screen">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">6:6</div>
+        <div>
+          <div style="font-weight:900; color:var(--gold-300); letter-spacing:0.05em;">GAPLE 3D ONLINE</div>
+          <div style="font-size:11px; color:#bfdbfe;">Firebase Realtime Multiplayer</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="btn-google-login" class="btn btn-glass" style="padding:8px 12px; font-size:12px;" onclick="FirebaseService.signInGoogle()">
+          ✨ Login Google
+        </button>
+        <button class="btn btn-glass" style="padding:8px 14px; font-size:13px;" onclick="UI.openProfile()">
+          👤 <span id="home-username">Menghubungkan...</span>
+        </button>
+        <button class="btn btn-glass" style="padding:8px 12px;" onclick="UI.openSettings()" title="Pengaturan">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <main class="hero-box">
+      <div class="pill-badge glass-panel">
+        <span id="fb-status-dot" class="status-dot"></span>
+        <span id="fb-status-text">MENGHUBUNGKAN KE FIREBASE...</span>
+      </div>
+
+      <h1 class="hero-title">Mabar Gaple <span>3D Online</span></h1>
+      <p class="hero-sub">
+        Bermain Gaple 4 pemain real-time lintas perangkat lewat internet dengan Firebase Firestore, kartu domino 3D putih glossy berpip merah, dan meja biru elektrik beraksen emas.
+      </p>
+
+      <div id="fb-setup-warning" class="firebase-alert hidden"></div>
+
+      <div class="menu-stack">
+        <button id="btn-play-online" class="btn btn-gold" style="padding:16px; font-size:17px;" onclick="GameController.quickPlay()">
+          ▶ PLAY ONLINE (CARI LAWAN)
+        </button>
+
+        <div class="menu-row">
+          <button class="btn btn-glass" style="padding:13px; font-size:14px;" onclick="UI.openModal('modal-create')">
+            ＋ Create Room Mabar
+          </button>
+          <button class="btn btn-glass" style="padding:13px; font-size:14px;" onclick="UI.openModal('modal-join')">
+            🔑 Join Room
+          </button>
+        </div>
+
+        <div class="menu-row">
+          <button class="btn btn-glass" style="padding:11px; font-size:13px;" onclick="UI.openProfile()">
+            📊 Profil & Statistik
+          </button>
+          <button class="btn btn-glass" style="padding:11px; font-size:13px;" onclick="UI.openLeaderboard()">
+            🏆 Leaderboard Global
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <footer style="text-align:center; font-size:11px; color:rgba(191,219,254,0.6);">
+      Project Firebase: dominogaplek-16d2a • Sinkronisasi Real-Time 4 Pemain • Kartu Rahasia Terlindungi Firestore Rules
+    </footer>
+  </section>
+
+  <!-- ==================== 2. LOBBY SCREEN ==================== -->
+  <section id="screen-lobby" class="screen hidden">
+    <div class="lobby-container">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <button class="btn btn-glass" style="padding:9px 14px; font-size:13px;" onclick="GameController.leaveRoom()">
+          ← Keluar Lobby
+        </button>
+        <div class="glass-panel" style="padding:8px 16px; border-radius:14px; display:flex; align-items:center; gap:10px;">
+          <span style="font-size:12px; color:#bfdbfe;">KODE MABAR:</span>
+          <strong id="lobby-room-code" style="font-size:18px; letter-spacing:0.2em; color:var(--gold-300);">------</strong>
+          <button class="btn btn-gold" style="padding:4px 10px; font-size:11px;" onclick="UI.copyRoomCode()">Salin Kode</button>
+          <button class="btn btn-glass" style="padding:4px 10px; font-size:11px;" onclick="UI.copyInviteLink()">Salin Link</button>
+        </div>
+      </div>
+
+      <div class="glass-panel" style="border-radius:16px; padding:14px 18px; margin-top:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13px;">
+        <div>Mulai Awal: <strong id="lobby-rule-start" style="color:var(--gold-300);">BALAK 6</strong></div>
+        <div>Target Skor: <strong id="lobby-rule-target" style="color:var(--gold-300);">100 POIN</strong></div>
+        <div>Timer Giliran: <strong id="lobby-rule-timer">25 DETIK</strong></div>
+      </div>
+
+      <div id="lobby-seats-grid" class="seats-grid"></div>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button id="btn-toggle-ready" class="btn btn-glass" style="flex:1; padding:14px; font-size:15px;" onclick="GameController.toggleReady()">
+          ✓ Status: Ready
+        </button>
+        <button id="btn-fill-bots" class="btn btn-glass hidden" style="padding:14px 16px; font-size:13px; color:var(--gold-300);" onclick="GameController.fillEmptySeatsWithBots()">
+          🤖 Isi Kursi Kosong (Bot)
+        </button>
+        <button id="btn-start-match" class="btn btn-gold hidden" style="flex:1; padding:14px; font-size:15px;" onclick="GameController.hostStartMatch()">
+          ▶ Mulai Pertandingan
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 3D GAME SCREEN ==================== -->
+  <section id="screen-game" class="screen hidden">
+    <div id="canvas-container"></div>
+    <div id="seat-overlays"></div>
+
+    <!-- Fallback 2D otomatis bila WebGL tidak aktif -->
+    <div id="fallback-2d" class="hidden">
+      <div style="text-align:center; font-size:12px; color:var(--gold-300);">Mode Papan 2D Aktif</div>
+      <div id="board-2d-chain" class="board-2d-chain"></div>
+      <div id="hand-2d" class="hand-2d"></div>
+    </div>
+
+    <!-- HUD OVERLAY -->
+    <div id="hud-layer">
+      <div class="hud-top">
+        <button class="btn glass-panel" style="padding:10px 12px;" onclick="GameController.leaveRoom()" title="Keluar Meja">
+          🚪
+        </button>
+
+        <div class="scoreboard-card glass-panel">
+          <div class="scoreboard-meta">
+            <span id="hud-round">RONDE 1</span>
+            <span id="hud-target">TARGET 100 POIN</span>
+            <span id="hud-room-tag">ROOM ------</span>
+          </div>
+          <div id="hud-scores" class="scoreboard-grid"></div>
+        </div>
+
+        <button class="btn glass-panel" style="padding:10px 12px;" onclick="UI.openSettings()" title="Pengaturan">
+          ⚙️
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-turn-banner" class="turn-banner glass-panel">Menunggu sinkronisasi...</div>
+
+        <div id="hud-end-choices" class="end-choice-bar glass-panel hidden">
+          <button id="btn-play-left" class="btn btn-gold" style="padding:10px 16px; font-size:13px;" onclick="GameController.playSelectedToEnd('LEFT')">
+            ← Ujung Kiri
+          </button>
+          <button id="btn-play-right" class="btn btn-gold" style="padding:10px 16px; font-size:13px;" onclick="GameController.playSelectedToEnd('RIGHT')">
+            Ujung Kanan →
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div style="pointer-events:auto;">
+          <div id="hud-chat-box" class="chat-box glass-panel hidden">
+            <div id="hud-chat-log" class="chat-log"></div>
+            <form onsubmit="GameController.sendChat(event)" style="display:flex; gap:6px;">
+              <input id="hud-chat-input" class="input-field" style="padding:6px 10px; font-size:12px;" maxlength="120" placeholder="Kirim pesan mabar..." />
+              <button type="submit" class="btn btn-gold" style="padding:6px 12px; font-size:12px;">Kirim</button>
+            </form>
+          </div>
+          <button class="btn glass-panel" style="padding:10px 14px; font-size:13px;" onclick="UI.toggleChat()">
+            💬 Chat Mabar
+          </button>
+        </div>
+
+        <button id="btn-pass" class="btn btn-danger hidden" style="pointer-events:auto; padding:12px 20px; font-size:14px;" onclick="GameController.playerPass()">
+          ⏭ PASS GILIRAN
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Create Room Modal -->
+  <div id="modal-create" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="color:var(--gold-300); font-size:18px;">Buat Room Mabar</h3>
+        <button class="btn btn-glass" style="padding:4px 10px;" onclick="UI.closeModal('modal-create')">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>Aturan Pemain Pertama</label>
+        <select id="cfg-first-turn" class="input-field">
+          <option value="balak_6">Pemegang Balak 6 (6-6) Jalan Pertama</option>
+          <option value="lowest_balak">Pemegang Balak Terkecil (0-0) Jalan Pertama</option>
+          <option value="previous_winner">Pemenang Ronde Sebelumnya</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Target Skor Kemenangan</label>
+        <select id="cfg-target-score" class="input-field">
+          <option value="50">50 Poin (Cepat)</option>
+          <option value="100" selected>100 Poin (Standar)</option>
+          <option value="150">150 Poin (Turnamen)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Batas Waktu Per Giliran</label>
+        <select id="cfg-turn-timer" class="input-field">
+          <option value="15">15 Detik</option>
+          <option value="25" selected>25 Detik</option>
+          <option value="40">40 Detik</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#fff;">
+          <input id="cfg-is-public" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--gold-500);" />
+          Room Publik (dapat ditemukan lewat Play Online)
+        </label>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button class="btn btn-glass" style="flex:1; padding:12px;" onclick="UI.closeModal('modal-create')">Batal</button>
+        <button class="btn btn-gold" style="flex:1; padding:12px;" onclick="GameController.createCustomRoom()">Buat Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Join Room Modal -->
+  <div id="modal-join" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel" style="max-width:360px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="color:var(--gold-300); font-size:18px;">Gabung Room Mabar</h3>
+        <button class="btn btn-glass" style="padding:4px 10px;" onclick="UI.closeModal('modal-join')">✕</button>
+      </div>
+      <p style="font-size:13px; color:#bfdbfe; margin-bottom:14px;">Masukkan 6 karakter kode undangan room dari teman Anda:</p>
+      <input id="join-code-input" class="input-field" maxlength="6" placeholder="A7K9P2" style="text-align:center; font-size:22px; font-weight:900; letter-spacing:0.3em; text-transform:uppercase; color:var(--gold-300);" />
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button class="btn btn-glass" style="flex:1; padding:12px;" onclick="UI.closeModal('modal-join')">Batal</button>
+        <button class="btn btn-gold" style="flex:1; padding:12px;" onclick="GameController.joinRoomByInput()">Masuk Meja</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="color:var(--gold-300); font-size:18px;">Pengaturan</h3>
+        <button class="btn btn-glass" style="padding:4px 10px;" onclick="UI.closeModal('modal-settings')">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label>Nama Tampilan Pemain</label>
+        <div style="display:flex; gap:8px;">
+          <input id="set-username" class="input-field" maxlength="20" />
+          <button class="btn btn-gold" style="padding:0 16px;" onclick="UI.saveUsername()">Simpan</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Volume Efek Suara (<span id="set-vol-label">70%</span>)</label>
+        <input id="set-volume" type="range" min="0" max="1" step="0.05" value="0.7" style="width:100%; accent-color:var(--gold-500);" oninput="AudioFX.setVolume(this.value)" />
+      </div>
+
+      <div class="form-group">
+        <label>Sudut Kamera Meja 3D</label>
+        <div class="menu-row">
+          <button id="cam-btn-3d" class="btn btn-gold" style="padding:10px; font-size:13px;" onclick="Scene3D.setCameraMode('DYNAMIC_3D')">Perspektif 3D</button>
+          <button id="cam-btn-top" class="btn btn-glass" style="padding:10px; font-size:13px;" onclick="Scene3D.setCameraMode('TOP_DOWN')">Tampak Atas</button>
+        </div>
+      </div>
+
+      <button class="btn btn-glass" style="width:100%; padding:12px; margin-top:8px;" onclick="UI.closeModal('modal-settings')">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="modal-profile" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="color:var(--gold-300); font-size:18px;">Profil & Statistik Firebase</h3>
+        <button class="btn btn-glass" style="padding:4px 10px;" onclick="UI.closeModal('modal-profile')">✕</button>
+      </div>
+      <div id="profile-content"></div>
+    </div>
+  </div>
+
+  <!-- Leaderboard Modal -->
+  <div id="modal-leaderboard" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="color:var(--gold-300); font-size:18px;">🏆 Top Pemain Global</h3>
+        <button class="btn btn-glass" style="padding:4px 10px;" onclick="UI.closeModal('modal-leaderboard')">✕</button>
+      </div>
+      <div id="leaderboard-content"></div>
+    </div>
+  </div>
+
+  <!-- Round End / Match End Modal -->
+  <div id="modal-round-end" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel" style="max-width:500px;">
+      <div style="text-align:center; margin-bottom:16px;">
+        <div style="font-size:34px; margin-bottom:4px;">🏆</div>
+        <h2 id="round-end-title" style="color:var(--gold-300); font-size:21px; font-weight:900;">RONDE SELESAI!</h2>
+        <p id="round-end-subtitle" style="font-size:13px; color:#bfdbfe; margin-top:4px;"></p>
+      </div>
+      <div id="round-end-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:18px;"></div>
+      <button id="btn-next-round" class="btn btn-gold" style="width:100%; padding:14px; font-size:15px;">
+        Menunggu Host...
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAnalytics, isSupported, logEvent } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-analytics.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      GoogleAuthProvider,
+      signInWithPopup,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      updateDoc,
+      addDoc,
+      deleteDoc,
+      collection,
+      query,
+      where,
+      orderBy,
+      limit,
+      onSnapshot,
+      runTransaction,
+      writeBatch,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    /* =========================================================================
+       0. INISIALISASI FIREBASE (dominogaplek-16d2a)
+       ========================================================================= */
+    const firebaseConfig = {
+      apiKey: "AIzaSyBY5LcDxa_RXYP7HtmgPwfTRDvby5hZLMc",
+      authDomain: "dominogaplek-16d2a.firebaseapp.com",
+      projectId: "dominogaplek-16d2a",
+      storageBucket: "dominogaplek-16d2a.firebasestorage.app",
+      messagingSenderId: "423851676780",
+      appId: "1:423851676780:web:f1c3232766c84b124bb449",
+      measurementId: "G-DBYW66M0DR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    let analytics = null;
+
+    isSupported().then((ok) => {
+      if (ok) analytics = getAnalytics(app);
+    }).catch(() => {});
+
+    function trackEvent(name, params = {}) {
+      if (analytics) {
+        try { logEvent(analytics, name, params); } catch {}
+      }
+    }
+
+    const FirebaseService = {
+      user: null,
+      profile: {
+        name: localStorage.getItem('gaple_display_name') || '',
+        matchesPlayed: 0,
+        matchesWon: 0,
+        gapleWins: 0,
+        totalPoints: 0,
+        elo: 1000
+      },
+
+      setStatus(online, text, warningHtml = '') {
+        const dot = document.getElementById('fb-status-dot');
+        const lbl = document.getElementById('fb-status-text');
+        const warn = document.getElementById('fb-setup-warning');
+        dot.className = 'status-dot ' + (online ? 'online' : 'error');
+        lbl.textContent = text;
+        if (warningHtml) {
+          warn.innerHTML = warningHtml;
+          warn.classList.remove('hidden');
+        } else {
+          warn.classList.add('hidden');
+        }
+      },
+
+      async initAuth() {
+        return new Promise((resolve) => {
+          onAuthStateChanged(auth, async (u) => {
+            if (u) {
+              this.user = u;
+              await this.syncUserDoc(u);
+              this.setStatus(true, `TERHUBUNG • ID: ${u.uid.slice(0, 6).toUpperCase()}`);
+              const googleBtn = document.getElementById('btn-google-login');
+              if (!u.isAnonymous && googleBtn) {
+                googleBtn.classList.add('hidden');
+              }
+              resolve(u);
+            } else {
+              try {
+                await signInAnonymously(auth);
+              } catch (err) {
+                console.error('Firebase Auth Error:', err);
+                this.setStatus(
+                  false,
+                  'FIREBASE AUTH PERLU DIAKTIFKAN',
+                  `<strong>Langkah Aktivasi Firebase Console (dominogaplek-16d2a):</strong><br/>
+                   1. Buka <b>Authentication → Sign-in method</b> dan aktifkan <b>Anonymous</b> (serta <b>Google</b>).<br/>
+                   2. Buka <b>Firestore Database → Create database</b> dan tempelkan isi file <code>firestore.rules</code>.`
+                );
+                resolve(null);
+              }
+            }
+          });
+        });
+      },
+
+      async syncUserDoc(u) {
+        const defaultName =
+          localStorage.getItem('gaple_display_name') ||
+          u.displayName ||
+          `Pemain_${u.uid.slice(0, 5).toUpperCase()}`;
+
+        const userRef = doc(db, 'users', u.uid);
+        try {
+          const snap = await getDoc(userRef);
+          if (snap.exists()) {
+            const data = snap.data();
+            this.profile = {
+              name: localStorage.getItem('gaple_display_name') || data.name || defaultName,
+              matchesPlayed: data.matchesPlayed ?? 0,
+              matchesWon: data.matchesWon ?? 0,
+              gapleWins: data.gapleWins ?? 0,
+              totalPoints: data.totalPoints ?? 0,
+              elo: data.elo ?? 1000
+            };
+          } else {
+            this.profile.name = defaultName;
+            await setDoc(userRef, {
+              name: defaultName,
+              isGuest: u.isAnonymous,
+              matchesPlayed: 0,
+              matchesWon: 0,
+              gapleWins: 0,
+              totalPoints: 0,
+              elo: 1000,
+              updatedAt: serverTimestamp()
+            });
+          }
+        } catch (err) {
+          console.warn('Firestore syncUserDoc:', err.message);
+          this.profile.name = defaultName;
+          if (err.code === 'permission-denied') {
+            this.setStatus(
+              false,
+              'FIRESTORE RULES BELUM DIPASANG',
+              `Database Firestore menolak akses. Silakan salin isi file <code>firestore.rules</code> ke tab <b>Firestore Database → Rules</b> di Firebase Console lalu klik <b>Publish</b>.`
+            );
+          }
+        }
+        document.getElementById('home-username').textContent = this.profile.name;
+      },
+
+      async updateProfileStats(delta) {
+        if (!this.user) return;
+        this.profile.matchesPlayed += delta.matchesPlayed || 0;
+        this.profile.matchesWon += delta.matchesWon || 0;
+        this.profile.gapleWins += delta.gapleWins || 0;
+        this.profile.totalPoints += delta.totalPoints || 0;
+        this.profile.elo = Math.max(800, this.profile.elo + (delta.eloDelta || 0));
+
+        try {
+          await setDoc(
+            doc(db, 'users', this.user.uid),
+            {
+              name: this.profile.name,
+              matchesPlayed: this.profile.matchesPlayed,
+              matchesWon: this.profile.matchesWon,
+              gapleWins: this.profile.gapleWins,
+              totalPoints: this.profile.totalPoints,
+              elo: this.profile.elo,
+              updatedAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+        } catch (err) {
+          console.warn('Gagal simpan statistik ke Firestore:', err.message);
+        }
+      },
+
+      async signInGoogle() {
+        try {
+          const provider = new GoogleAuthProvider();
+          const res = await signInWithPopup(auth, provider);
+          if (res.user.displayName) {
+            localStorage.setItem('gaple_display_name', res.user.displayName);
+          }
+          await this.syncUserDoc(res.user);
+          trackEvent('login', { method: 'google' });
+          UI.toast(`Berhasil masuk sebagai ${this.profile.name}`);
+        } catch (err) {
+          UI.toast('Login Google gagal atau belum diaktifkan di Firebase Console.');
+        }
+      }
+    };
+
+    /* =========================================================================
+       1. WEB AUDIO API PROCEDURAL SOUND EFFECTS
+       ========================================================================= */
+    const AudioFX = (() => {
+      let ctx = null;
+      let volume = 0.7;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      return {
+        setVolume(val) {
+          volume = Math.max(0, Math.min(1, Number(val)));
+          const lbl = document.getElementById('set-vol-label');
+          if (lbl) lbl.textContent = Math.round(volume * 100) + '%';
+        },
+        playClack() {
+          if (volume <= 0) return;
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(135, now + 0.08);
+          gain.gain.setValueAtTime(volume * 0.45, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        },
+        playChime() {
+          if (volume <= 0) return;
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(880, now + 0.09);
+          gain.gain.setValueAtTime(volume * 0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        },
+        playPass() {
+          if (volume <= 0) return;
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(175, now);
+          osc.frequency.exponentialRampToValueAtTime(92, now + 0.16);
+          gain.gain.setValueAtTime(volume * 0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        },
+        playWin() {
+          if (volume <= 0) return;
+          const c = ensureCtx();
+          if (!c) return;
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const t = c.currentTime + i * 0.1;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(volume * 0.28, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t);
+            osc.stop(t + 0.35);
+          });
+        }
+      };
+    })();
+
+    /* =========================================================================
+       2. PURE GAPLE GAME ENGINE (DECK, VALIDATOR, SNAKE LAYOUT, SCORING)
+       ========================================================================= */
+    const GapleEngine = (() => {
+      const TILE_LENGTH = 1.12;
+      const TILE_WIDTH = 0.58;
+      const MAX_X_EXTENT = 4.15;
+
+      function createDeck() {
+        const deck = [];
+        for (let l = 0; l <= 6; l++) {
+          for (let r = l; r <= 6; r++) {
+            deck.push({ id: `${l}-${r}`, left: l, right: r, isDouble: l === r });
+          }
+        }
+        return deck;
+      }
+
+      function shuffleDeck(deck) {
+        const arr = [...deck];
+        const randBuf = new Uint32Array(arr.length);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(randBuf);
+        }
+        for (let i = arr.length - 1; i > 0; i--) {
+          const r = randBuf[i] ? randBuf[i] / 4294967296 : Math.random();
+          const j = Math.floor(r * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function dealFourHands(deck) {
+        return [
+          deck.slice(0, 7),
+          deck.slice(7, 14),
+          deck.slice(14, 21),
+          deck.slice(21, 28)
+        ];
+      }
+
+      function getLegalEnds(tile, leftEnd, rightEnd) {
+        if (leftEnd === null || rightEnd === null) return ['RIGHT'];
+        const ends = [];
+        if (tile.left === leftEnd || tile.right === leftEnd) ends.push('LEFT');
+        if (tile.left === rightEnd || tile.right === rightEnd) ends.push('RIGHT');
+        return ends;
+      }
+
+      function getLegalMoves(hand, leftEnd, rightEnd) {
+        const legalIds = [];
+        const endsMap = {};
+        for (const t of hand) {
+          const ends = getLegalEnds(t, leftEnd, rightEnd);
+          if (ends.length > 0) {
+            legalIds.push(t.id);
+            endsMap[t.id] = ends;
+          }
+        }
+        return { legalIds, endsMap };
+      }
+
+      function resolveConnection(tile, targetVal) {
+        if (targetVal === null) return { connectedValue: tile.left, openValue: tile.right };
+        if (tile.left === targetVal) return { connectedValue: tile.left, openValue: tile.right };
+        if (tile.right === targetVal) return { connectedValue: tile.right, openValue: tile.left };
+        throw new Error('Kartu tidak cocok dengan ujung meja');
+      }
+
+      function determineStarter(hands, rule, lastWinner) {
+        if (rule === 'previous_winner' && lastWinner !== null && lastWinner !== undefined) return lastWinner;
+        if (rule === 'lowest_balak') {
+          for (let p = 0; p <= 6; p++) {
+            const idx = hands.findIndex(h => h.some(t => t.id === `${p}-${p}`));
+            if (idx !== -1) return idx;
+          }
+        }
+        for (let p = 6; p >= 0; p--) {
+          const idx = hands.findIndex(h => h.some(t => t.id === `${p}-${p}`));
+          if (idx !== -1) return idx;
+        }
+        return 0;
+      }
+
+      function getHalfSpan(tile) {
+        return (tile.isDouble ? TILE_WIDTH / 2 : TILE_LENGTH / 2) + 0.03;
+      }
+
+      function computeRotationY(node, dirX, dirZ) {
+        if (node.tile.isDouble) return dirX !== 0 ? 0 : Math.PI / 2;
+        const leftIsConn = node.tile.left === node.connectedValue;
+        if (dirX === 1) return leftIsConn ? Math.PI / 2 : -Math.PI / 2;
+        if (dirX === -1) return leftIsConn ? -Math.PI / 2 : Math.PI / 2;
+        if (dirZ === 1) return leftIsConn ? 0 : Math.PI;
+        return leftIsConn ? Math.PI : 0;
+      }
+
+      function layoutChain(rawNodes) {
+        if (!rawNodes || rawNodes.length === 0) return [];
+        const anchorIdx = Math.floor(rawNodes.length / 2);
+        const placed = new Array(rawNodes.length);
+        const anchor = rawNodes[anchorIdx];
+
+        placed[anchorIdx] = {
+          ...anchor,
+          worldX: 0,
+          worldZ: 0,
+          rotationY: anchor.tile.isDouble ? 0 : Math.PI / 2
+        };
+
+        let dirX = 1, dirZ = 0, curX = 0, curZ = 0;
+        let prevHalf = getHalfSpan(anchor.tile);
+
+        for (let i = anchorIdx + 1; i < rawNodes.length; i++) {
+          const node = rawNodes[i];
+          const curHalf = getHalfSpan(node.tile);
+          let nx = curX + dirX * (prevHalf + curHalf);
+          let nz = curZ + dirZ * (prevHalf + curHalf);
+
+          if (dirX === 1 && nx > MAX_X_EXTENT) {
+            dirX = 0; dirZ = 1;
+            nx = curX;
+            nz = curZ + prevHalf + curHalf;
+          } else if (dirZ === 1 && nz > 1.7) {
+            dirX = -1; dirZ = 0;
+            nx = curX - (prevHalf + curHalf);
+            nz = curZ;
+          }
+
+          placed[i] = {
+            ...node,
+            worldX: nx,
+            worldZ: nz,
+            rotationY: computeRotationY(node, dirX, dirZ)
+          };
+          curX = nx; curZ = nz; prevHalf = curHalf;
+        }
+
+        dirX = -1; dirZ = 0; curX = 0; curZ = 0;
+        prevHalf = getHalfSpan(anchor.tile);
+
+        for (let i = anchorIdx - 1; i >= 0; i--) {
+          const node = rawNodes[i];
+          const curHalf = getHalfSpan(node.tile);
+          let nx = curX + dirX * (prevHalf + curHalf);
+          let nz = curZ + dirZ * (prevHalf + curHalf);
+
+          if (dirX === -1 && nx < -MAX_X_EXTENT) {
+            dirX = 0; dirZ = -1;
+            nx = curX;
+            nz = curZ - (prevHalf + curHalf);
+          } else if (dirZ === -1 && nz < -1.7) {
+            dirX = 1; dirZ = 0;
+            nx = curX + (prevHalf + curHalf);
+            nz = curZ;
+          }
+
+          placed[i] = {
+            ...node,
+            worldX: nx,
+            worldZ: nz,
+            rotationY: computeRotationY(node, dirX, dirZ)
+          };
+          curX = nx; curZ = nz; prevHalf = curHalf;
+        }
+
+        return placed;
+      }
+
+      function handPipSum(hand) {
+        return hand.reduce((acc, t) => acc + t.left + t.right, 0);
+      }
+
+      return {
+        createDeck,
+        shuffleDeck,
+        dealFourHands,
+        getLegalEnds,
+        getLegalMoves,
+        resolveConnection,
+        determineStarter,
+        layoutChain,
+        handPipSum
+      };
+    })();
+
+    /* =========================================================================
+       3. THREE.JS 3D SCENE RENDERER (PERSPEKTIF RELATIF TERHADAP KURSI SENDIRI)
+       ========================================================================= */
+    const Scene3D = (() => {
+      let renderer, scene, camera, raycaster, pointer;
+      let boardGroup, handGroup, opponentsGroup, endMarkersGroup;
+      let cameraMode = 'DYNAMIC_3D';
+      let isInitialized = false;
+      let webglAvailable = true;
+      let animItems = [];
+      let interactiveObjects = [];
+
+      const PIP_LAYOUTS = {
+        0: [],
+        1: [[0, 0]],
+        2: [[-0.13, -0.13], [0.13, 0.13]],
+        3: [[-0.14, -0.14], [0, 0], [0.14, 0.14]],
+        4: [[-0.13, -0.13], [0.13, -0.13], [-0.13, 0.13], [0.13, 0.13]],
+        5: [[-0.13, -0.13], [0.13, -0.13], [0, 0], [-0.13, 0.13], [0.13, 0.13]],
+        6: [[-0.13, -0.15], [0.13, -0.15], [-0.13, 0], [0.13, 0], [-0.13, 0.15], [0.13, 0.15]]
+      };
+
+      let tileBodyGeo, pipGeo, dividerGeo;
+
+      function createHexTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createRadialGradient(256, 256, 30, 256, 256, 360);
+        grad.addColorStop(0, '#2378e6');
+        grad.addColorStop(0.65, '#1554b3');
+        grad.addColorStop(1, '#0b3275');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        ctx.strokeStyle = 'rgba(147, 197, 253, 0.15)';
+        ctx.lineWidth = 2;
+        const r = 28;
+        const dx = r * 1.5;
+        const dy = r * Math.sqrt(3);
+
+        for (let col = -1; col < 15; col++) {
+          for (let row = -1; row < 15; row++) {
+            const cx = col * dx;
+            const cy = row * dy + (col % 2 === 0 ? 0 : dy / 2);
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+              const ang = (Math.PI / 3) * i;
+              const x = cx + r * Math.cos(ang);
+              const y = cy + r * Math.sin(ang);
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 2);
+        return tex;
+      }
+
+      function createBeveledDominoGeometry() {
+        const w = 0.48, h = 1.0, r = 0.05;
+        const shape = new THREE.Shape();
+        shape.moveTo(-w / 2 + r, -h / 2);
+        shape.lineTo(w / 2 - r, -h / 2);
+        shape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+        shape.lineTo(w / 2, h / 2 - r);
+        shape.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+        shape.lineTo(-w / 2 + r, h / 2);
+        shape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+        shape.lineTo(-w / 2, -h / 2 + r);
+        shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+
+        const geo = new THREE.ExtrudeGeometry(shape, {
+          depth: 0.11,
+          bevelEnabled: true,
+          bevelSegments: 3,
+          steps: 1,
+          bevelSize: 0.025,
+          bevelThickness: 0.025
+        });
+        geo.rotateX(-Math.PI / 2);
+        geo.center();
+        return geo;
+      }
+
+      function buildDominoMesh(tile, opts = {}) {
+        const { faceDown = false, dimmed = false, selected = false, playable = false, userData = null } = opts;
+        const group = new THREE.Group();
+
+        const bodyMat = new THREE.MeshPhysicalMaterial({
+          color: dimmed ? 0x899ab3 : 0xf8fafc,
+          roughness: 0.15,
+          metalness: 0.04,
+          clearcoat: 0.9,
+          clearcoatRoughness: 0.1
+        });
+
+        const bodyMesh = new THREE.Mesh(tileBodyGeo, bodyMat);
+        bodyMesh.castShadow = true;
+        bodyMesh.receiveShadow = true;
+        if (userData) bodyMesh.userData = userData;
+        group.add(bodyMesh);
+
+        if (selected) {
+          const glowGeo = new THREE.BoxGeometry(0.58, 0.14, 1.12);
+          const glowMat = new THREE.MeshBasicMaterial({ color: 0xf5d061, transparent: true, opacity: 0.45 });
+          const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+          glowMesh.position.y = -0.01;
+          group.add(glowMesh);
+        }
+
+        if (!faceDown) {
+          const divMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.4 });
+          const divMesh = new THREE.Mesh(dividerGeo, divMat);
+          divMesh.position.y = 0.082;
+          group.add(divMesh);
+
+          const pipMat = new THREE.MeshPhysicalMaterial({
+            color: dimmed ? 0x8c2d2d : 0xdc143c,
+            roughness: 0.12,
+            metalness: 0.1,
+            clearcoat: 1.0
+          });
+
+          PIP_LAYOUTS[tile.left].forEach(([px, pz]) => {
+            const p = new THREE.Mesh(pipGeo, pipMat);
+            p.position.set(px, 0.081, -0.25 + pz);
+            group.add(p);
+          });
+
+          PIP_LAYOUTS[tile.right].forEach(([px, pz]) => {
+            const p = new THREE.Mesh(pipGeo, pipMat);
+            p.position.set(px, 0.081, 0.25 + pz);
+            group.add(p);
+          });
+        }
+
+        if (playable && !selected) group.position.y += 0.04;
+        if (selected) group.position.y += 0.22;
+
+        return { group, hitMesh: bodyMesh };
+      }
+
+      function init() {
+        if (isInitialized) return webglAvailable;
+        const container = document.getElementById('canvas-container');
+
+        try {
+          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          container.appendChild(renderer.domElement);
+        } catch (e) {
+          webglAvailable = false;
+          document.getElementById('fallback-2d').classList.remove('hidden');
+          return false;
+        }
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x04142e);
+
+        camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+        raycaster = new THREE.Raycaster();
+        pointer = new THREE.Vector2();
+
+        const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+        scene.add(ambient);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+        dirLight.position.set(4, 11, 5);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        dirLight.shadow.camera.near = 1;
+        dirLight.shadow.camera.far = 25;
+        dirLight.shadow.camera.left = -8;
+        dirLight.shadow.camera.right = 8;
+        dirLight.shadow.camera.top = 6;
+        dirLight.shadow.camera.bottom = -6;
+        scene.add(dirLight);
+
+        const rimLight = new THREE.PointLight(0x60a5fa, 0.55);
+        rimLight.position.set(-5, 6, -4);
+        scene.add(rimLight);
+
+        const tableTex = createHexTexture();
+        const tableMat = new THREE.MeshStandardMaterial({ map: tableTex, roughness: 0.6, metalness: 0.08 });
+        const tableMesh = new THREE.Mesh(new THREE.BoxGeometry(12.4, 0.16, 7.6), tableMat);
+        tableMesh.position.set(0, -0.08, 0);
+        tableMesh.receiveShadow = true;
+        scene.add(tableMesh);
+
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.78, roughness: 0.22 });
+        const rims = [
+          { args: [12.76, 0.24, 0.24], pos: [0, 0.03, -3.88] },
+          { args: [12.76, 0.24, 0.24], pos: [0, 0.03, 3.88] },
+          { args: [0.24, 0.24, 7.52], pos: [-6.26, 0.03, 0] },
+          { args: [0.24, 0.24, 7.52], pos: [6.26, 0.03, 0] }
+        ];
+        rims.forEach(r => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(...r.args), goldMat);
+          m.position.set(...r.pos);
+          m.castShadow = true;
+          m.receiveShadow = true;
+          scene.add(m);
+        });
+
+        tileBodyGeo = createBeveledDominoGeometry();
+        pipGeo = new THREE.SphereGeometry(0.042, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+        dividerGeo = new THREE.BoxGeometry(0.4, 0.008, 0.02);
+
+        boardGroup = new THREE.Group();
+        boardGroup.position.set(0, 0.08, -0.15);
+        scene.add(boardGroup);
+
+        endMarkersGroup = new THREE.Group();
+        endMarkersGroup.position.set(0, 0.08, -0.15);
+        scene.add(endMarkersGroup);
+
+        handGroup = new THREE.Group();
+        handGroup.position.set(0, 0.35, 3.12);
+        scene.add(handGroup);
+
+        opponentsGroup = new THREE.Group();
+        scene.add(opponentsGroup);
+
+        updateCamera();
+        window.addEventListener('resize', onResize);
+        renderer.domElement.addEventListener('pointerdown', onPointerDown);
+
+        isInitialized = true;
+        animate();
+        return true;
+      }
+
+      function updateCamera() {
+        if (!camera) return;
+        const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        camera.aspect = aspect;
+        const isPortrait = aspect < 0.85;
+
+        if (cameraMode === 'TOP_DOWN') {
+          camera.position.set(0, isPortrait ? 13.6 : 9.5, 0.55);
+          camera.lookAt(0, 0, 0.2);
+        } else {
+          if (isPortrait) {
+            camera.position.set(0, 11.4, 7.8);
+            camera.lookAt(0, 0, 0.45);
+          } else if (aspect < 1.35) {
+            camera.position.set(0, 8.8, 6.3);
+            camera.lookAt(0, 0, 0.35);
+          } else {
+            camera.position.set(0, 7.3, 5.4);
+            camera.lookAt(0, 0, 0.3);
+          }
+        }
+        camera.updateProjectionMatrix();
+      }
+
+      function onResize() {
+        if (!renderer) return;
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        updateCamera();
+      }
+
+      function onPointerDown(ev) {
+        if (!camera || interactiveObjects.length === 0) return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(interactiveObjects, false);
+        if (hits.length > 0) {
+          const data = hits[0].object.userData;
+          if (data.type === 'HAND_TILE') {
+            GameController.onSelectHandTile(data.tileId);
+          } else if (data.type === 'BOARD_END') {
+            GameController.playSelectedToEnd(data.end);
+          }
+        }
+      }
+
+      function renderView(view) {
+        if (!webglAvailable) {
+          render2DFallback(view);
+          return;
+        }
+        if (!isInitialized) init();
+
+        [boardGroup, handGroup, opponentsGroup, endMarkersGroup].forEach(g => {
+          while (g.children.length > 0) g.remove(g.children[0]);
+        });
+        interactiveObjects = [];
+        animItems = [];
+
+        // 1. Kartu di Meja
+        view.board.forEach((node) => {
+          const { group } = buildDominoMesh(node.tile);
+          group.scale.setScalar(0.95);
+          group.rotation.set(0, node.rotationY, 0);
+
+          if (node.tile.id === view.lastPlayedTileId) {
+            group.position.set(node.worldX, 0.55, node.worldZ);
+            animItems.push({ obj: group, targetY: 0 });
+          } else {
+            group.position.set(node.worldX, 0, node.worldZ);
+          }
+          boardGroup.add(group);
+        });
+
+        // 2. Penanda Ujung Kiri / Kanan saat kartu dipilih
+        const isMyTurn = view.status === 'PLAYING' && view.currentTurn === view.mySeat;
+        if (isMyTurn && view.selectedTileId && view.board.length > 0) {
+          const ends = view.legalEndsMap[view.selectedTileId] || [];
+          const markerGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.06, 24);
+          const markerMat = new THREE.MeshStandardMaterial({
+            color: 0xf5d061,
+            emissive: 0xd4af37,
+            emissiveIntensity: 0.85,
+            transparent: true,
+            opacity: 0.88
+          });
+
+          if (ends.includes('LEFT')) {
+            const first = view.board[0];
+            const m = new THREE.Mesh(markerGeo, markerMat);
+            m.position.set(first.worldX - 0.82, 0.04, first.worldZ);
+            m.userData = { type: 'BOARD_END', end: 'LEFT' };
+            endMarkersGroup.add(m);
+            interactiveObjects.push(m);
+          }
+          if (ends.includes('RIGHT')) {
+            const last = view.board[view.board.length - 1];
+            const m = new THREE.Mesh(markerGeo, markerMat);
+            m.position.set(last.worldX + 0.82, 0.04, last.worldZ);
+            m.userData = { type: 'BOARD_END', end: 'RIGHT' };
+            endMarkersGroup.add(m);
+            interactiveObjects.push(m);
+          }
+        }
+
+        // 3. Kartu Tangan Pemain Utama (mySeat selalu tampil di bawah layar)
+        const myHand = view.myHand;
+        const spacing = myHand.length > 6 ? 0.66 : 0.74;
+        const startX = -((myHand.length - 1) * spacing) / 2;
+
+        myHand.forEach((tile, idx) => {
+          const isLegal = isMyTurn && view.legalTileIds.includes(tile.id);
+          const isSelected = view.selectedTileId === tile.id;
+          const { group, hitMesh } = buildDominoMesh(tile, {
+            playable: isLegal,
+            selected: isSelected,
+            dimmed: isMyTurn && !isLegal,
+            userData: isLegal ? { type: 'HAND_TILE', tileId: tile.id } : null
+          });
+          group.position.set(startX + idx * spacing, group.position.y, 0);
+          group.rotation.set(-0.38, 0, 0);
+          group.scale.setScalar(1.05);
+          handGroup.add(group);
+          if (isLegal) interactiveObjects.push(hitMesh);
+        });
+
+        // 4. Kartu Tertutup 3 Lawan (Relatif terhadap mySeat: Kiri, Atas, Kanan)
+        const relSeats = [
+          { seatIdx: (view.mySeat + 1) % 4, anchor: [-5.3, 0.08, 0], rotY: Math.PI / 2, step: [0, 0, 0.42] },
+          { seatIdx: (view.mySeat + 2) % 4, anchor: [0, 0.08, -3.12], rotY: 0, step: [0.42, 0, 0] },
+          { seatIdx: (view.mySeat + 3) % 4, anchor: [5.3, 0.08, 0], rotY: -Math.PI / 2, step: [0, 0, 0.42] }
+        ];
+
+        relSeats.forEach(cfg => {
+          const seatObj = view.seats[cfg.seatIdx];
+          const count = seatObj ? (seatObj.handCount ?? 0) : 0;
+          const offsetStart = -((count - 1) / 2);
+          for (let i = 0; i < count; i++) {
+            const f = offsetStart + i;
+            const { group } = buildDominoMesh({ left: 0, right: 0 }, { faceDown: true });
+            group.scale.setScalar(0.6);
+            group.rotation.set(0, cfg.rotY, 0);
+            group.position.set(
+              cfg.anchor[0] + f * cfg.step[0],
+              cfg.anchor[1],
+              cfg.anchor[2] + f * cfg.step[2]
+            );
+            opponentsGroup.add(group);
+          }
+        });
+
+        updateSeatOverlays(view);
+      }
+
+      function updateSeatOverlays(view) {
+        const container = document.getElementById('seat-overlays');
+        if (!camera || !container) return;
+
+        const worldAnchors = [
+          { seatIdx: (view.mySeat + 1) % 4, pos: new THREE.Vector3(-5.1, 0.65, 0) },
+          { seatIdx: (view.mySeat + 2) % 4, pos: new THREE.Vector3(0, 0.65, -3.35) },
+          { seatIdx: (view.mySeat + 3) % 4, pos: new THREE.Vector3(5.1, 0.65, 0) }
+        ];
+
+        container.innerHTML = '';
+        worldAnchors.forEach(item => {
+          const p = view.seats[item.seatIdx];
+          if (!p) return;
+          const v = item.pos.clone().project(camera);
+          const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+          const y = (-(v.y * 0.5) + 0.5) * window.innerHeight;
+
+          const isActive = view.status === 'PLAYING' && view.currentTurn === item.seatIdx;
+          const badge = document.createElement('div');
+          badge.className = 'seat-badge-3d' + (isActive ? ' active-turn' : '');
+          badge.style.left = `${Math.max(65, Math.min(window.innerWidth - 65, x))}px`;
+          badge.style.top = `${Math.max(85, Math.min(window.innerHeight - 120, y))}px`;
+          badge.innerHTML = `
+            <div>${p.isBot ? '🤖' : '🟢'} ${p.name} (${p.handCount ?? 0})</div>
+            ${p.lastAction ? `<div class="seat-action-sub">${p.lastAction}</div>` : ''}
+          `;
+          container.appendChild(badge);
+        });
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        for (let i = animItems.length - 1; i >= 0; i--) {
+          const it = animItems[i];
+          it.obj.position.y += (it.targetY - it.obj.position.y) * 0.22;
+          if (Math.abs(it.obj.position.y - it.targetY) < 0.005) {
+            it.obj.position.y = it.targetY;
+            animItems.splice(i, 1);
+          }
+        }
+        if (renderer && scene && camera) {
+          renderer.render(scene, camera);
+        }
+      }
+
+      function render2DFallback(view) {
+        const chainEl = document.getElementById('board-2d-chain');
+        const handEl = document.getElementById('hand-2d');
+        chainEl.innerHTML = '';
+        handEl.innerHTML = '';
+
+        if (view.board.length === 0) {
+          chainEl.innerHTML = '<div style="color:#bfdbfe; font-size:14px;">Meja kosong — Letakkan kartu pertama</div>';
+        } else {
+          view.board.forEach(node => {
+            const div = document.createElement('div');
+            div.className = 'tile-2d ' + (node.tile.isDouble ? 'vert' : 'horiz');
+            div.innerHTML = `<span>${node.tile.left}</span><small style="color:#94a3b8">|</small><span>${node.tile.right}</span>`;
+            chainEl.appendChild(div);
+          });
+        }
+
+        const isMyTurn = view.status === 'PLAYING' && view.currentTurn === view.mySeat;
+        view.myHand.forEach(tile => {
+          const isLegal = isMyTurn && view.legalTileIds.includes(tile.id);
+          const btn = document.createElement('button');
+          btn.className = 'hand-tile-2d' + (!isLegal ? ' dimmed' : '') + (view.selectedTileId === tile.id ? ' selected' : '');
+          btn.disabled = !isLegal;
+          btn.innerHTML = `<span>${tile.left}</span><div style="width:26px;height:2px;background:#cbd5e1"></div><span>${tile.right}</span>`;
+          btn.onclick = () => GameController.onSelectHandTile(tile.id);
+          handEl.appendChild(btn);
+        });
+      }
+
+      return {
+        init,
+        renderView,
+        setCameraMode(mode) {
+          cameraMode = mode;
+          document.getElementById('cam-btn-3d').className = mode === 'DYNAMIC_3D' ? 'btn btn-gold' : 'btn btn-glass';
+          document.getElementById('cam-btn-top').className = mode === 'TOP_DOWN' ? 'btn btn-gold' : 'btn btn-glass';
+          updateCamera();
+        }
+      };
+    })();
+
+    /* =========================================================================
+       4. FIRESTORE REAL-TIME MULTIPLAYER & MABAR CONTROLLER
+       ========================================================================= */
+    const GameController = (() => {
+      let currentRoomCode = null;
+      let roomData = null;
+      let myHand = [];
+      let selectedTileId = null;
+
+      let unsubRoom = null;
+      let unsubHand = null;
+      let unsubChat = null;
+
+      let uiTimerInterval = null;
+      let botActionTimer = null;
+      let lastTurnNotifiedKey = '';
+      let lastSoundTileId = '';
+      let lastRoundModalKey = '';
+
+      function generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 6; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      async function ensureReadyUser() {
+        if (!FirebaseService.user) {
+          await FirebaseService.initAuth();
+        }
+        if (!FirebaseService.user) {
+          UI.toast('Gagal terhubung ke Firebase Auth. Periksa pengaturan konsol Firebase.');
+          return null;
+        }
+        return FirebaseService.user;
+      }
+
+      function cleanupListeners() {
+        if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+        if (unsubHand) { unsubHand(); unsubHand = null; }
+        if (unsubChat) { unsubChat(); unsubChat = null; }
+        if (uiTimerInterval) { clearInterval(uiTimerInterval); uiTimerInterval = null; }
+        if (botActionTimer) { clearTimeout(botActionTimer); botActionTimer = null; }
+      }
+
+      function subscribeToRoom(roomCode) {
+        cleanupListeners();
+        currentRoomCode = roomCode;
+        sessionStorage.setItem('gaple_active_room', roomCode);
+        lastRoundModalKey = '';
+
+        const uid = FirebaseService.user.uid;
+        const roomRef = doc(db, 'rooms', roomCode);
+        const handRef = doc(db, 'rooms', roomCode, 'hands', uid);
+        const chatQuery = query(
+          collection(db, 'rooms', roomCode, 'messages'),
+          orderBy('createdAt', 'asc'),
+          limit(40)
+        );
+
+        // 1. Listener State Publik Meja & Lobby
+        unsubRoom = onSnapshot(
+          roomRef,
+          (snap) => {
+            if (!snap.exists()) {
+              UI.toast('Room telah ditutup oleh Host.');
+              cleanupListeners();
+              sessionStorage.removeItem('gaple_active_room');
+              UI.showScreen('screen-home');
+              return;
+            }
+            roomData = snap.data();
+            handleRoomSnapshot(roomData);
+          },
+          (err) => {
+            console.error('Room snapshot error:', err);
+            UI.toast('Koneksi room terganggu: ' + err.message);
+          }
+        );
+
+        // 2. Listener Kartu Pribadi (Hanya bisa dibaca oleh pemilik uid)
+        unsubHand = onSnapshot(
+          handRef,
+          (snap) => {
+            if (snap.exists()) {
+              myHand = snap.data().tiles || [];
+            } else {
+              myHand = [];
+            }
+            if (roomData && roomData.status !== 'WAITING') {
+              renderActiveGame();
+            }
+          },
+          (err) => {
+            console.warn('Hand snapshot warning:', err.message);
+          }
+        );
+
+        // 3. Listener Obrolan Mabar Real-Time
+        unsubChat = onSnapshot(chatQuery, (qs) => {
+          const log = document.getElementById('hud-chat-log');
+          if (!log) return;
+          log.innerHTML = '';
+          qs.forEach((docSnap) => {
+            const m = docSnap.data();
+            const item = document.createElement('div');
+            item.className = 'chat-msg';
+            const safeName = String(m.senderName || 'Pemain').replace(/</g, '&lt;');
+            const safeText = String(m.text || '').replace(/</g, '&lt;');
+            item.innerHTML = `<strong style="color:var(--gold-300);">${safeName}:</strong> ${safeText}`;
+            log.appendChild(item);
+          });
+          log.scrollTop = log.scrollHeight;
+        });
+
+        // Timer UI & Auto-Turn Guard setiap 500ms
+        uiTimerInterval = setInterval(() => {
+          if (!roomData || roomData.status !== 'PLAYING') return;
+          updateTurnCountdown();
+          checkTimeoutAutoPlay();
+        }, 500);
+      }
+
+      async function handleRoomSnapshot(room) {
+        const uid = FirebaseService.user.uid;
+        const mySeat = room.seats.findIndex((s) => s && s.uid === uid);
+        if (mySeat === -1) {
+          // Pemain dikeluarkan atau tidak berada di kursi
+          cleanupListeners();
+          sessionStorage.removeItem('gaple_active_room');
+          UI.showScreen('screen-home');
+          return;
+        }
+
+        if (room.status === 'WAITING') {
+          UI.closeModal('modal-round-end');
+          UI.showScreen('screen-lobby');
+          renderLobby(room, mySeat);
+          return;
+        }
+
+        // Status PLAYING / ROUND_END / MATCH_END
+        UI.showScreen('screen-game');
+        Scene3D.init();
+
+        if (room.lastPlayedTileId && room.lastPlayedTileId !== lastSoundTileId) {
+          lastSoundTileId = room.lastPlayedTileId;
+          AudioFX.playClack();
+        }
+
+        const turnKey = `${room.roundNumber}_${room.currentTurn}_${room.rawBoard.length}_${room.consecutivePasses}`;
+        if (room.status === 'PLAYING' && turnKey !== lastTurnNotifiedKey) {
+          lastTurnNotifiedKey = turnKey;
+          selectedTileId = null;
+
+          if (room.currentTurn === mySeat) {
+            AudioFX.playChime();
+          }
+
+          // Jika giliran Bot dan kita adalah Host -> jalankan langkah Bot
+          const activeSeatObj = room.seats[room.currentTurn];
+          if (room.hostUid === uid && activeSeatObj && activeSeatObj.isBot) {
+            if (botActionTimer) clearTimeout(botActionTimer);
+            botActionTimer = setTimeout(() => {
+              void executeBotTurn(room.currentTurn);
+            }, 1150);
+          }
+        }
+
+        renderActiveGame();
+
+        // Jika ronde/pertandingan berakhir, finalisasi hasil (baca seluruh kartu yang kini terbuka)
+        if (room.status === 'ROUND_END' || room.status === 'MATCH_END') {
+          if (!room.roundResult && room.hostUid === uid) {
+            await finalizeRoundOutcome(room);
+          } else if (room.roundResult) {
+            const modalKey = `${room.roundNumber}_${room.status}`;
+            if (lastRoundModalKey !== modalKey) {
+              lastRoundModalKey = modalKey;
+              await presentRoundEndedModal(room, mySeat);
+            }
+          }
+        } else {
+          UI.closeModal('modal-round-end');
+        }
+      }
+
+      function renderLobby(room, mySeat) {
+        const uid = FirebaseService.user.uid;
+        const isHost = room.hostUid === uid;
+        document.getElementById('lobby-room-code').textContent = room.roomCode;
+        document.getElementById('lobby-rule-start').textContent = (room.rules?.firstTurnRule || 'balak_6').toUpperCase();
+        document.getElementById('lobby-rule-target').textContent = `${room.rules?.targetScore || 100} POIN`;
+        document.getElementById('lobby-rule-timer').textContent = `${room.rules?.turnTimeout || 25} DETIK`;
+
+        const grid = document.getElementById('lobby-seats-grid');
+        grid.innerHTML = room.seats.map((seat, idx) => {
+          if (!seat) {
+            return `
+              <div class="seat-card empty">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <div class="avatar-circle" style="opacity:0.4;">K${idx + 1}</div>
+                  <div>
+                    <div style="font-weight:700; color:#93c5fd;">Menunggu Pemain...</div>
+                    <div style="font-size:12px; color:#64748b;">Kursi ${idx + 1} Kosong</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          const isSeatHost = seat.uid === room.hostUid;
+          const isMe = seat.uid === uid;
+          return `
+            <div class="seat-card glass-panel">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div class="avatar-circle">${seat.name.slice(0, 2).toUpperCase()}</div>
+                <div>
+                  <div style="font-weight:800; font-size:15px;">
+                    ${seat.name} ${isMe ? '(Anda)' : ''}
+                  </div>
+                  <div style="font-size:12px; color:#93c5fd;">
+                    Kursi ${idx + 1} ${isSeatHost ? '• Host' : ''} ${seat.isBot ? '• AI Bot' : ''}
+                  </div>
+                </div>
+              </div>
+              <span class="${seat.isReady ? 'ready-tag' : 'wait-tag'}">
+                ${seat.isReady ? '✓ Ready' : '⏳ Belum Ready'}
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        const meObj = room.seats[mySeat];
+        const readyBtn = document.getElementById('btn-toggle-ready');
+        readyBtn.textContent = meObj?.isReady ? '✓ Status: Ready (Klik Batal)' : 'Klik untuk Ready';
+
+        const occupiedCount = room.seats.filter(Boolean).length;
+        const allReady = occupiedCount === 4 && room.seats.every((s) => s && s.isReady);
+
+        const fillBotsBtn = document.getElementById('btn-fill-bots');
+        const startBtn = document.getElementById('btn-start-match');
+
+        fillBotsBtn.classList.toggle('hidden', !isHost || occupiedCount >= 4);
+        startBtn.classList.toggle('hidden', !isHost);
+        startBtn.disabled = !allReady;
+        startBtn.textContent = `▶ Mulai Pertandingan (${occupiedCount}/4)`;
+      }
+
+      function renderActiveGame() {
+        if (!roomData || !FirebaseService.user) return;
+        const uid = FirebaseService.user.uid;
+        const mySeat = roomData.seats.findIndex((s) => s && s.uid === uid);
+        if (mySeat === -1) return;
+
+        const isMyTurn = roomData.status === 'PLAYING' && roomData.currentTurn === mySeat;
+        const { legalIds, endsMap } = isMyTurn
+          ? GapleEngine.getLegalMoves(myHand, roomData.leftEnd, roomData.rightEnd)
+          : { legalIds: [], endsMap: {} };
+
+        const placedBoard = GapleEngine.layoutChain(roomData.rawBoard || []);
+
+        document.getElementById('hud-round').textContent = `RONDE ${roomData.roundNumber || 1}`;
+        document.getElementById('hud-target').textContent = `TARGET ${roomData.rules?.targetScore || 100} POIN`;
+        document.getElementById('hud-room-tag').textContent = `ROOM ${roomData.roomCode}`;
+
+        const scoresEl = document.getElementById('hud-scores');
+        scoresEl.innerHTML = roomData.seats.map((s, idx) => {
+          if (!s) return '';
+          const isMe = idx === mySeat;
+          const isTurn = roomData.status === 'PLAYING' && roomData.currentTurn === idx;
+          return `
+            <div class="score-cell ${isMe ? 'is-me' : ''} ${isTurn ? 'is-turn' : ''}">
+              <div style="font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                ${isMe ? 'ANDA' : s.name}
+              </div>
+              <div style="font-size:15px; font-weight:900;">${s.score || 0}</div>
+            </div>
+          `;
+        }).join('');
+
+        updateTurnCountdown();
+
+        const canPass = isMyTurn && legalIds.length === 0;
+        document.getElementById('btn-pass').classList.toggle('hidden', !canPass);
+
+        const endChoiceBar = document.getElementById('hud-end-choices');
+        if (isMyTurn && selectedTileId) {
+          const ends = endsMap[selectedTileId] || [];
+          endChoiceBar.classList.toggle('hidden', ends.length <= 1);
+          document.getElementById('btn-play-left').textContent = `← Ujung Kiri (${roomData.leftEnd})`;
+          document.getElementById('btn-play-right').textContent = `Ujung Kanan (${roomData.rightEnd}) →`;
+        } else {
+          endChoiceBar.classList.add('hidden');
+        }
+
+        Scene3D.renderView({
+          status: roomData.status,
+          mySeat,
+          myHand,
+          seats: roomData.seats,
+          board: placedBoard,
+          currentTurn: roomData.currentTurn,
+          selectedTileId,
+          legalTileIds: legalIds,
+          legalEndsMap: endsMap,
+          lastPlayedTileId: roomData.lastPlayedTileId
+        });
+      }
+
+      function updateTurnCountdown() {
+        if (!roomData || !FirebaseService.user) return;
+        const banner = document.getElementById('hud-turn-banner');
+        if (roomData.status !== 'PLAYING') {
+          banner.className = 'turn-banner glass-panel';
+          banner.textContent = 'Ronde Selesai';
+          return;
+        }
+        const uid = FirebaseService.user.uid;
+        const mySeat = roomData.seats.findIndex((s) => s && s.uid === uid);
+        const isMyTurn = roomData.currentTurn === mySeat;
+        const timeoutSec = roomData.rules?.turnTimeout || 25;
+        const elapsed = Math.floor((Date.now() - (roomData.turnStartedAt || Date.now())) / 1000);
+        const rem = Math.max(0, timeoutSec - elapsed);
+        const activeName = roomData.seats[roomData.currentTurn]?.name || 'Pemain';
+
+        banner.className = 'turn-banner glass-panel' + (isMyTurn ? ' my-turn' : '');
+        banner.textContent = isMyTurn
+          ? `Giliran Anda! (${rem}d)`
+          : `Giliran ${activeName} (${rem}d)`;
+      }
+
+      async function checkTimeoutAutoPlay() {
+        if (!roomData || !FirebaseService.user) return;
+        if (roomData.hostUid !== FirebaseService.user.uid) return;
+        const timeoutSec = roomData.rules?.turnTimeout || 25;
+        const elapsed = (Date.now() - (roomData.turnStartedAt || Date.now())) / 1000;
+        if (elapsed >= timeoutSec + 2) {
+          await executeBotTurn(roomData.currentTurn);
+        }
+      }
+
+      async function executeBotTurn(seatIdx) {
+        if (!roomData || roomData.status !== 'PLAYING' || roomData.currentTurn !== seatIdx) return;
+        const seatObj = roomData.seats[seatIdx];
+        if (!seatObj) return;
+
+        try {
+          const handSnap = await getDoc(doc(db, 'rooms', currentRoomCode, 'hands', seatObj.uid));
+          const seatHand = handSnap.exists() ? (handSnap.data().tiles || []) : [];
+          const { legalIds, endsMap } = GapleEngine.getLegalMoves(seatHand, roomData.leftEnd, roomData.rightEnd);
+
+          if (legalIds.length === 0) {
+            await commitPassTurn(seatIdx);
+          } else {
+            const bestTile = seatHand
+              .filter((t) => legalIds.includes(t.id))
+              .sort((a, b) => (b.left + b.right) - (a.left + a.right))[0];
+            await commitPlayTile(seatIdx, seatObj.uid, seatHand, bestTile.id, endsMap[bestTile.id][0]);
+          }
+        } catch (err) {
+          console.warn('AutoTurn error:', err.message);
+        }
+      }
+
+      async function commitPlayTile(seatIdx, seatUid, currentSeatHand, tileId, targetEnd) {
+        const roomRef = doc(db, 'rooms', currentRoomCode);
+        const handRef = doc(db, 'rooms', currentRoomCode, 'hands', seatUid);
+
+        await runTransaction(db, async (tx) => {
+          const rSnap = await tx.get(roomRef);
+          if (!rSnap.exists()) throw new Error('Room tidak ditemukan.');
+          const r = rSnap.data();
+
+          if (r.status !== 'PLAYING') throw new Error('Ronde tidak aktif.');
+          if (r.currentTurn !== seatIdx) throw new Error('Bukan giliran kursi ini.');
+
+          const tileIndex = currentSeatHand.findIndex((t) => t.id === tileId);
+          if (tileIndex === -1) throw new Error('Kartu tidak valid.');
+
+          const tile = currentSeatHand[tileIndex];
+          const rawBoard = [...(r.rawBoard || [])];
+          const effectiveEnd = rawBoard.length === 0 ? 'RIGHT' : targetEnd;
+          const targetVal = rawBoard.length === 0
+            ? null
+            : (effectiveEnd === 'LEFT' ? r.leftEnd : r.rightEnd);
+
+          const { connectedValue, openValue } = GapleEngine.resolveConnection(tile, targetVal);
+          const node = { tile, connectedValue, openValue, playedBySeat: seatIdx };
+
+          let nextLeftEnd = r.leftEnd;
+          let nextRightEnd = r.rightEnd;
+
+          if (rawBoard.length === 0) {
+            rawBoard.push(node);
+            nextLeftEnd = tile.left;
+            nextRightEnd = tile.right;
+          } else if (effectiveEnd === 'LEFT') {
+            rawBoard.unshift(node);
+            nextLeftEnd = openValue;
+          } else {
+            rawBoard.push(node);
+            nextRightEnd = openValue;
+          }
+
+          const updatedHand = currentSeatHand.filter((_, i) => i !== tileIndex);
+          const updatedSeats = r.seats.map((s, idx) =>
+            idx === seatIdx
+              ? { ...s, handCount: updatedHand.length, lastAction: `Main ${tile.id}` }
+              : s
+          );
+
+          const isDominoOut = updatedHand.length === 0;
+
+          tx.update(handRef, { tiles: updatedHand });
+          tx.update(roomRef, {
+            rawBoard,
+            leftEnd: nextLeftEnd,
+            rightEnd: nextRightEnd,
+            seats: updatedSeats,
+            lastPlayedTileId: tile.id,
+            consecutivePasses: 0,
+            currentTurn: isDominoOut ? seatIdx : (seatIdx + 1) % 4,
+            turnStartedAt: Date.now(),
+            status: isDominoOut ? 'ROUND_END' : 'PLAYING',
+            pendingEndReason: isDominoOut ? 'DOMINO_OUT' : null,
+            pendingWinnerSeat: isDominoOut ? seatIdx : null
+          });
+        });
+      }
+
+      async function commitPassTurn(seatIdx) {
+        const roomRef = doc(db, 'rooms', currentRoomCode);
+
+        await runTransaction(db, async (tx) => {
+          const rSnap = await tx.get(roomRef);
+          if (!rSnap.exists()) return;
+          const r = rSnap.data();
+
+          if (r.status !== 'PLAYING' || r.currentTurn !== seatIdx) return;
+
+          const nextPasses = (r.consecutivePasses || 0) + 1;
+          const updatedSeats = r.seats.map((s, idx) =>
+            idx === seatIdx ? { ...s, lastAction: 'Pass' } : s
+          );
+
+          const isGapleBlocked = nextPasses >= 4;
+
+          tx.update(roomRef, {
+            seats: updatedSeats,
+            consecutivePasses: nextPasses,
+            currentTurn: isGapleBlocked ? seatIdx : (seatIdx + 1) % 4,
+            turnStartedAt: Date.now(),
+            status: isGapleBlocked ? 'ROUND_END' : 'PLAYING',
+            pendingEndReason: isGapleBlocked ? 'GAPLE_BLOCKED' : null,
+            pendingWinnerSeat: null
+          });
+        });
+      }
+
+      async function finalizeRoundOutcome(room) {
+        try {
+          const handsDocs = await Promise.all(
+            room.seats.map((s) => getDoc(doc(db, 'rooms', currentRoomCode, 'hands', s.uid)))
+          );
+          const allHands = handsDocs.map((d) => (d.exists() ? (d.data().tiles || []) : []));
+          const pips = allHands.map((h) => GapleEngine.handPipSum(h));
+
+          let winnerSeat = 0;
+          if (room.pendingEndReason === 'DOMINO_OUT' && room.pendingWinnerSeat !== null) {
+            winnerSeat = room.pendingWinnerSeat;
+          } else {
+            let best = 0;
+            for (let s = 1; s < 4; s++) {
+              if (
+                pips[s] < pips[best] ||
+                (pips[s] === pips[best] && allHands[s].length < allHands[best].length)
+              ) {
+                best = s;
+              }
+            }
+            winnerSeat = best;
+          }
+
+          let wonPoints = 0;
+          for (let s = 0; s < 4; s++) {
+            if (s !== winnerSeat) wonPoints += pips[s];
+          }
+          if (wonPoints === 0) wonPoints = 5;
+
+          const roomRef = doc(db, 'rooms', currentRoomCode);
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(roomRef);
+            if (!snap.exists()) return;
+            const latest = snap.data();
+            if (latest.roundResult) return; // Sudah difinalisasi
+
+            const updatedSeats = latest.seats.map((s, idx) =>
+              idx === winnerSeat ? { ...s, score: (s.score || 0) + wonPoints } : s
+            );
+            const targetScore = latest.rules?.targetScore || 100;
+            const isMatchOver = (updatedSeats[winnerSeat].score || 0) >= targetScore;
+
+            tx.update(roomRef, {
+              seats: updatedSeats,
+              status: isMatchOver ? 'MATCH_END' : 'ROUND_END',
+              lastRoundWinner: winnerSeat,
+              roundResult: {
+                reason: latest.pendingEndReason || 'GAPLE_BLOCKED',
+                winnerSeat,
+                wonPoints,
+                pips,
+                revealedHands: {
+                  0: allHands[0],
+                  1: allHands[1],
+                  2: allHands[2],
+                  3: allHands[3]
+                },
+                isMatchOver
+              }
+            });
+          });
+        } catch (err) {
+          console.error('finalizeRoundOutcome error:', err);
+        }
+      }
+
+      async function presentRoundEndedModal(room, mySeat) {
+        const res = room.roundResult;
+        if (!res) return;
+
+        AudioFX.playWin();
+
+        const winnerName = room.seats[res.winnerSeat]?.name || 'Pemain';
+        document.getElementById('round-end-title').textContent = res.isMatchOver
+          ? 'PERTANDINGAN SELESAI!'
+          : res.reason === 'GAPLE_BLOCKED'
+          ? 'GAPLE! PERMAINAN TERKUNCI'
+          : 'DOMINO HABIS!';
+
+        document.getElementById('round-end-subtitle').textContent =
+          `Pemenang: ${winnerName} (+${res.wonPoints} Poin)`;
+
+        const listEl = document.getElementById('round-end-list');
+        listEl.innerHTML = room.seats.map((p, idx) => {
+          const rem = res.revealedHands?.[idx] || [];
+          const isWin = idx === res.winnerSeat;
+          return `
+            <div style="padding:10px 14px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; background:${isWin ? 'rgba(212,175,55,0.2)' : 'rgba(4,20,46,0.75)'}; border:1px solid ${isWin ? 'var(--gold-400)' : 'rgba(255,255,255,0.1)'};">
+              <div>
+                <div style="font-weight:800; font-size:14px;">${p.name} ${isWin ? `<span style="color:#6ee7b7; font-size:12px;">+${res.wonPoints}</span>` : ''}</div>
+                <div style="font-size:11px; color:#93c5fd;">
+                  ${rem.length === 0 ? 'Kartu habis (0 titik)' : `Sisa: ${rem.map((t) => `[${t.id}]`).join(' ')} (${res.pips[idx]} titik)`}
+                </div>
+              </div>
+              <div style="font-size:18px; font-weight:900; color:var(--gold-300);">${p.score}</div>
+            </div>
+          `;
+        }).join('');
+
+        // Update statistik pribadi ke Firestore
+        const iWonRound = res.winnerSeat === mySeat;
+        await FirebaseService.updateProfileStats({
+          totalPoints: iWonRound ? res.wonPoints : 0,
+          gapleWins: iWonRound && res.reason === 'GAPLE_BLOCKED' ? 1 : 0,
+          matchesPlayed: res.isMatchOver ? 1 : 0,
+          matchesWon: res.isMatchOver && iWonRound ? 1 : 0,
+          eloDelta: res.isMatchOver ? (iWonRound ? 24 : -10) : 0
+        });
+
+        const nextBtn = document.getElementById('btn-next-round');
+        const isHost = room.hostUid === FirebaseService.user.uid;
+
+        if (res.isMatchOver) {
+          nextBtn.disabled = false;
+          nextBtn.textContent = 'Kembali ke Menu Utama';
+          nextBtn.onclick = () => leaveRoom();
+        } else if (isHost) {
+          nextBtn.disabled = false;
+          nextBtn.textContent = 'Mulai Ronde Berikutnya';
+          nextBtn.onclick = () => dealAndStartRound(room, false);
+        } else {
+          nextBtn.disabled = true;
+          nextBtn.textContent = `Menunggu Host (${room.seats[0]?.name || 'Host'}) memulai ronde...`;
+        }
+
+        UI.openModal('modal-round-end');
+      }
+
+      async function dealAndStartRound(room, resetScores) {
+        const deck = GapleEngine.shuffleDeck(GapleEngine.createDeck());
+        const hands = GapleEngine.dealFourHands(deck);
+        const starter = GapleEngine.determineStarter(
+          hands,
+          room.rules?.firstTurnRule || 'balak_6',
+          resetScores ? null : room.lastRoundWinner
+        );
+
+        const batch = writeBatch(db);
+        const roomRef = doc(db, 'rooms', room.roomCode);
+
+        room.seats.forEach((seat, idx) => {
+          const hRef = doc(db, 'rooms', room.roomCode, 'hands', seat.uid);
+          batch.set(hRef, {
+            tiles: hands[idx],
+            roundNumber: (resetScores ? 0 : (room.roundNumber || 0)) + 1
+          });
+        });
+
+        const nextSeats = room.seats.map((s) => ({
+          ...s,
+          handCount: 7,
+          score: resetScores ? 0 : (s.score || 0),
+          lastAction: ''
+        }));
+
+        batch.update(roomRef, {
+          status: 'PLAYING',
+          roundNumber: (resetScores ? 0 : (room.roundNumber || 0)) + 1,
+          seats: nextSeats,
+          rawBoard: [],
+          leftEnd: null,
+          rightEnd: null,
+          currentTurn: starter,
+          consecutivePasses: 0,
+          lastPlayedTileId: null,
+          roundResult: null,
+          pendingEndReason: null,
+          pendingWinnerSeat: null,
+          turnStartedAt: Date.now()
+        });
+
+        await batch.commit();
+      }
+
+      return {
+        getRoomCode: () => currentRoomCode,
+
+        async quickPlay() {
+          const user = await ensureReadyUser();
+          if (!user) return;
+
+          UI.toast('Mencari meja publik...');
+          try {
+            const q = query(
+              collection(db, 'rooms'),
+              where('isPublic', '==', true),
+              where('status', '==', 'WAITING'),
+              limit(12)
+            );
+            const snap = await getDocs(q);
+
+            for (const docSnap of snap.docs) {
+              const data = docSnap.data();
+              const emptyIdx = (data.seats || []).findIndex((s) => s === null);
+              if (emptyIdx !== -1) {
+                await this.joinRoomByCode(docSnap.id);
+                return;
+              }
+            }
+
+            // Jika belum ada room kosong, buat room publik baru
+            await this.createRoom({
+              firstTurnRule: 'balak_6',
+              targetScore: 100,
+              turnTimeout: 25,
+              isPublic: true
+            });
+          } catch (err) {
+            UI.toast('Gagal matchmaking: ' + err.message);
+          }
+        },
+
+        async createCustomRoom() {
+          const firstTurnRule = document.getElementById('cfg-first-turn').value;
+          const targetScore = Number(document.getElementById('cfg-target-score').value);
+          const turnTimeout = Number(document.getElementById('cfg-turn-timer').value);
+          const isPublic = document.getElementById('cfg-is-public').checked;
+          UI.closeModal('modal-create');
+          await this.createRoom({ firstTurnRule, targetScore, turnTimeout, isPublic });
+        },
+
+        async createRoom({ firstTurnRule, targetScore, turnTimeout, isPublic }) {
+          const user = await ensureReadyUser();
+          if (!user) return;
+
+          const code = generateRoomCode();
+          const roomRef = doc(db, 'rooms', code);
+
+          const hostSeat = {
+            uid: user.uid,
+            name: FirebaseService.profile.name,
+            isBot: false,
+            isReady: true,
+            handCount: 0,
+            score: 0,
+            lastAction: ''
+          };
+
+          try {
+            await setDoc(roomRef, {
+              roomCode: code,
+              hostUid: user.uid,
+              isPublic: Boolean(isPublic),
+              status: 'WAITING',
+              rules: { firstTurnRule, targetScore, turnTimeout },
+              seats: [hostSeat, null, null, null],
+              memberUids: [user.uid],
+              roundNumber: 0,
+              rawBoard: [],
+              leftEnd: null,
+              rightEnd: null,
+              currentTurn: 0,
+              consecutivePasses: 0,
+              createdAt: serverTimestamp()
+            });
+
+            trackEvent('create_room', { room_code: code });
+            subscribeToRoom(code);
+          } catch (err) {
+            UI.toast('Gagal membuat room: ' + err.message);
+          }
+        },
+
+        async joinRoomByInput() {
+          const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+          if (code.length !== 6) {
+            UI.toast('Masukkan 6 karakter kode room.');
+            return;
+          }
+          UI.closeModal('modal-join');
+          await this.joinRoomByCode(code);
+        },
+
+        async joinRoomByCode(rawCode) {
+          const user = await ensureReadyUser();
+          if (!user) return;
+
+          const code = rawCode.trim().toUpperCase();
+          const roomRef = doc(db, 'rooms', code);
+
+          try {
+            await runTransaction(db, async (tx) => {
+              const snap = await tx.get(roomRef);
+              if (!snap.exists()) throw new Error('Room tidak ditemukan atau sudah tutup.');
+              const r = snap.data();
+
+              const existingIdx = (r.seats || []).findIndex((s) => s && s.uid === user.uid);
+              if (existingIdx !== -1) {
+                return; // Reconnect ke kursi yang sama
+              }
+
+              if (r.status !== 'WAITING') {
+                throw new Error('Pertandingan di room ini sudah berjalan.');
+              }
+
+              const emptyIdx = (r.seats || []).findIndex((s) => s === null);
+              if (emptyIdx === -1) {
+                throw new Error('Room sudah penuh (4/4 pemain).');
+              }
+
+              const nextSeats = [...r.seats];
+              nextSeats[emptyIdx] = {
+                uid: user.uid,
+                name: FirebaseService.profile.name,
+                isBot: false,
+                isReady: false,
+                handCount: 0,
+                score: 0,
+                lastAction: ''
+              };
+
+              const nextMembers = Array.from(new Set([...(r.memberUids || []), user.uid]));
+              tx.update(roomRef, {
+                seats: nextSeats,
+                memberUids: nextMembers
+              });
+            });
+
+            trackEvent('join_room', { room_code: code });
+            subscribeToRoom(code);
+          } catch (err) {
+            UI.toast(err.message);
+          }
+        },
+
+        async toggleReady() {
+          if (!roomData || !FirebaseService.user) return;
+          const uid = FirebaseService.user.uid;
+          const roomRef = doc(db, 'rooms', currentRoomCode);
+
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(roomRef);
+            if (!snap.exists()) return;
+            const r = snap.data();
+            const nextSeats = r.seats.map((s) =>
+              s && s.uid === uid ? { ...s, isReady: !s.isReady } : s
+            );
+            tx.update(roomRef, { seats: nextSeats });
+          });
+        },
+
+        async fillEmptySeatsWithBots() {
+          if (!roomData || !FirebaseService.user) return;
+          if (roomData.hostUid !== FirebaseService.user.uid) return;
+
+          const botNames = ['Bima_AI', 'Sari_AI', 'Raka_AI', 'Dewi_AI'];
+          const roomRef = doc(db, 'rooms', currentRoomCode);
+
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(roomRef);
+            if (!snap.exists()) return;
+            const r = snap.data();
+            const nextSeats = r.seats.map((s, idx) =>
+              s === null
+                ? {
+                    uid: `bot_${currentRoomCode}_${idx}`,
+                    name: botNames[idx],
+                    isBot: true,
+                    isReady: true,
+                    handCount: 0,
+                    score: 0,
+                    lastAction: ''
+                  }
+                : s
+            );
+            tx.update(roomRef, { seats: nextSeats });
+          });
+        },
+
+        async hostStartMatch() {
+          if (!roomData || !FirebaseService.user) return;
+          if (roomData.hostUid !== FirebaseService.user.uid) return;
+          await dealAndStartRound(roomData, true);
+        },
+
+        onSelectHandTile(tileId) {
+          if (!roomData || !FirebaseService.user || roomData.status !== 'PLAYING') return;
+          const mySeat = roomData.seats.findIndex((s) => s && s.uid === FirebaseService.user.uid);
+          if (roomData.currentTurn !== mySeat) return;
+
+          const { endsMap } = GapleEngine.getLegalMoves(myHand, roomData.leftEnd, roomData.rightEnd);
+          const ends = endsMap[tileId] || [];
+          if (ends.length === 0) return;
+
+          if (ends.length === 1 || (roomData.rawBoard || []).length === 0) {
+            void commitPlayTile(mySeat, FirebaseService.user.uid, myHand, tileId, ends[0]);
+            return;
+          }
+
+          selectedTileId = selectedTileId === tileId ? null : tileId;
+          renderActiveGame();
+        },
+
+        playSelectedToEnd(end) {
+          if (!roomData || !selectedTileId || !FirebaseService.user) return;
+          const mySeat = roomData.seats.findIndex((s) => s && s.uid === FirebaseService.user.uid);
+          if (roomData.currentTurn !== mySeat) return;
+
+          const tileToPlay = selectedTileId;
+          selectedTileId = null;
+          void commitPlayTile(mySeat, FirebaseService.user.uid, myHand, tileToPlay, end);
+        },
+
+        async playerPass() {
+          if (!roomData || !FirebaseService.user || roomData.status !== 'PLAYING') return;
+          const mySeat = roomData.seats.findIndex((s) => s && s.uid === FirebaseService.user.uid);
+          if (roomData.currentTurn !== mySeat) return;
+
+          const { legalIds } = GapleEngine.getLegalMoves(myHand, roomData.leftEnd, roomData.rightEnd);
+          if (legalIds.length > 0) return;
+
+          AudioFX.playPass();
+          await commitPassTurn(mySeat);
+        },
+
+        async sendChat(e) {
+          e.preventDefault();
+          const input = document.getElementById('hud-chat-input');
+          const text = input.value.trim();
+          if (!text || !currentRoomCode || !FirebaseService.user) return;
+          input.value = '';
+
+          try {
+            await addDoc(collection(db, 'rooms', currentRoomCode, 'messages'), {
+              senderUid: FirebaseService.user.uid,
+              senderName: FirebaseService.profile.name,
+              text: text.slice(0, 120),
+              createdAt: serverTimestamp()
+            });
+          } catch (err) {
+            console.warn('Chat error:', err.message);
+          }
+        },
+
+        async leaveRoom() {
+          const code = currentRoomCode;
+          const uid = FirebaseService.user?.uid;
+          cleanupListeners();
+          sessionStorage.removeItem('gaple_active_room');
+          UI.closeModal('modal-round-end');
+          UI.showScreen('screen-home');
+
+          if (!code || !uid) return;
+          const roomRef = doc(db, 'rooms', code);
+
+          try {
+            await runTransaction(db, async (tx) => {
+              const snap = await tx.get(roomRef);
+              if (!snap.exists()) return;
+              const r = snap.data();
+
+              if (r.status === 'WAITING') {
+                const nextSeats = r.seats.map((s) => (s && s.uid === uid ? null : s));
+                const nextMembers = (r.memberUids || []).filter((id) => id !== uid);
+                const remainingHumans = nextSeats.filter((s) => s && !s.isBot);
+
+                if (remainingHumans.length === 0) {
+                  tx.delete(roomRef);
+                } else {
+                  tx.update(roomRef, {
+                    seats: nextSeats,
+                    memberUids: nextMembers,
+                    hostUid: r.hostUid === uid ? remainingHumans[0].uid : r.hostUid
+                  });
+                }
+              } else {
+                // Jika keluar di tengah pertandingan, ubah kursi menjadi AI Bot agar 3 teman tetap lanjut
+                const nextSeats = r.seats.map((s) =>
+                  s && s.uid === uid ? { ...s, isBot: true, name: `${s.name} (AI)` } : s
+                );
+                const remainingHumans = nextSeats.filter((s) => s && !s.isBot);
+                tx.update(roomRef, {
+                  seats: nextSeats,
+                  hostUid:
+                    r.hostUid === uid && remainingHumans.length > 0
+                      ? remainingHumans[0].uid
+                      : r.hostUid
+                });
+              }
+            });
+          } catch {}
+          currentRoomCode = null;
+          roomData = null;
+        },
+
+        async fetchLeaderboard() {
+          try {
+            const q = query(collection(db, 'users'), orderBy('elo', 'desc'), limit(15));
+            const snap = await getDocs(q);
+            return snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+          } catch {
+            return [];
+          }
+        }
+      };
+    })();
+
+    /* =========================================================================
+       5. UI HELPERS & MODAL CONTROLLERS
+       ========================================================================= */
+    const UI = (() => {
+      let toastTimer = null;
+
+      return {
+        showScreen(id) {
+          ['screen-home', 'screen-lobby', 'screen-game'].forEach((s) => {
+            document.getElementById(s).classList.toggle('hidden', s !== id);
+          });
+        },
+        openModal(id) {
+          document.getElementById(id).classList.remove('hidden');
+        },
+        closeModal(id) {
+          document.getElementById(id).classList.add('hidden');
+        },
+        toast(msg) {
+          const el = document.getElementById('toast-banner');
+          el.textContent = msg;
+          el.classList.remove('hidden');
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+        },
+        copyRoomCode() {
+          const code = GameController.getRoomCode();
+          if (navigator.clipboard && code) navigator.clipboard.writeText(code);
+          this.toast(`Kode Room ${code} berhasil disalin!`);
+        },
+        copyInviteLink() {
+          const code = GameController.getRoomCode();
+          const url = `${window.location.origin}${window.location.pathname}?room=${code}`;
+          if (navigator.clipboard) navigator.clipboard.writeText(url);
+          this.toast('Link undangan mabar berhasil disalin!');
+        },
+        toggleChat() {
+          document.getElementById('hud-chat-box').classList.toggle('hidden');
+        },
+        openSettings() {
+          document.getElementById('set-username').value = FirebaseService.profile.name;
+          this.openModal('modal-settings');
+        },
+        async saveUsername() {
+          const val = document.getElementById('set-username').value.trim().slice(0, 20);
+          if (!val) return;
+          FirebaseService.profile.name = val;
+          localStorage.setItem('gaple_display_name', val);
+          document.getElementById('home-username').textContent = val;
+          await FirebaseService.updateProfileStats({});
+          this.toast('Nama pemain diperbarui!');
+        },
+        openProfile() {
+          const p = FirebaseService.profile;
+          const uidShort = FirebaseService.user ? FirebaseService.user.uid.slice(0, 10) : 'Guest';
+          const winRate = p.matchesPlayed > 0 ? Math.round((p.matchesWon / p.matchesPlayed) * 100) : 0;
+          document.getElementById('profile-content').innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding:12px; background:rgba(4,20,46,0.75); border-radius:14px;">
+              <div>
+                <div style="font-size:18px; font-weight:900;">${p.name}</div>
+                <div style="font-size:11px; color:#93c5fd;">Firebase UID: ${uidShort}...</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:11px; color:#93c5fd;">ELO RATING</div>
+                <div style="font-size:22px; font-weight:900; color:var(--gold-400);">${p.elo}</div>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:13px;">
+              <div class="glass-panel" style="padding:12px; border-radius:12px;">
+                <div style="font-size:20px; font-weight:900;">${p.matchesWon} / ${p.matchesPlayed}</div>
+                <div style="color:#93c5fd; font-size:11px;">Pertandingan Menang</div>
+              </div>
+              <div class="glass-panel" style="padding:12px; border-radius:12px;">
+                <div style="font-size:20px; font-weight:900; color:#6ee7b7;">${winRate}%</div>
+                <div style="color:#93c5fd; font-size:11px;">Win Rate</div>
+              </div>
+              <div class="glass-panel" style="padding:12px; border-radius:12px;">
+                <div style="font-size:20px; font-weight:900;">${p.gapleWins}</div>
+                <div style="color:#93c5fd; font-size:11px;">Menang Gaple (Kunci)</div>
+              </div>
+              <div class="glass-panel" style="padding:12px; border-radius:12px;">
+                <div style="font-size:20px; font-weight:900; color:var(--gold-300);">${p.totalPoints}</div>
+                <div style="color:#93c5fd; font-size:11px;">Akumulasi Total Poin</div>
+              </div>
+            </div>
+          `;
+          this.openModal('modal-profile');
+        },
+        async openLeaderboard() {
+          document.getElementById('leaderboard-content').innerHTML =
+            '<div style="text-align:center; padding:20px; color:#bfdbfe;">Memuat peringkat dari Firestore...</div>';
+          this.openModal('modal-leaderboard');
+
+          const rows = await GameController.fetchLeaderboard();
+          const myUid = FirebaseService.user?.uid;
+
+          if (rows.length === 0) {
+            document.getElementById('leaderboard-content').innerHTML =
+              '<p style="text-align:center; color:#93c5fd; font-size:13px;">Belum ada data leaderboard di Firestore.</p>';
+            return;
+          }
+
+          document.getElementById('leaderboard-content').innerHTML = `
+            <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
+              <thead>
+                <tr style="border-bottom:1px solid rgba(212,175,55,0.35); color:#93c5fd; font-size:11px;">
+                  <th style="padding:8px 4px;">#</th>
+                  <th style="padding:8px 4px;">Pemain</th>
+                  <th style="padding:8px 4px;">Menang</th>
+                  <th style="padding:8px 4px; text-align:right;">ELO</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map((r, i) => `
+                  <tr style="border-bottom:1px solid rgba(255,255,255,0.08); background:${r.uid === myUid ? 'rgba(212,175,55,0.16)' : 'transparent'};">
+                    <td style="padding:10px 4px; font-weight:900; color:var(--gold-400);">${i + 1}</td>
+                    <td style="padding:10px 4px; font-weight:700;">${r.name || 'Pemain'} ${r.uid === myUid ? '(Anda)' : ''}</td>
+                    <td style="padding:10px 4px;">${r.matchesWon || 0}/${r.matchesPlayed || 0}</td>
+                    <td style="padding:10px 4px; text-align:right; font-weight:900; color:var(--gold-300);">${r.elo || 1000}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+      };
+    })();
+
+    // Ekspor objek ke window agar dapat diakses oleh tombol onclick HTML
+    window.UI = UI;
+    window.GameController = GameController;
+    window.Scene3D = Scene3D;
+    window.AudioFX = AudioFX;
+    window.FirebaseService = FirebaseService;
+
+    // Auto-Login Firebase & Auto-Join dari URL (?room=XXXXXX) atau Reconnect
+    (async () => {
+      const user = await FirebaseService.initAuth();
+      if (!user) return;
+
+      const params = new URLSearchParams(window.location.search);
+      const inviteCode = params.get('room');
+      const savedRoom = sessionStorage.getItem('gaple_active_room');
+
+      if (inviteCode && inviteCode.length === 6) {
+        await GameController.joinRoomByCode(inviteCode);
+      } else if (savedRoom && savedRoom.length === 6) {
+        await GameController.joinRoomByCode(savedRoom);
+      }
+    })();
+  </script>
+</body>
+</html>
