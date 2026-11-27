@@ -302,32 +302,65 @@
       z-index: 5;
     }
 
-    .seat-badge-3d {
+    .seat-badge-wrap {
       position: absolute;
       transform: translate(-50%, -50%);
-      padding: 6px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .seat-avatar-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(10, 32, 27, 0.92);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .seat-badge-wrap.active-turn .seat-avatar-ring {
+      border-color: #f5c542;
+      color: #f5c542;
+      box-shadow: 0 0 16px rgba(245, 197, 66, 0.65);
+    }
+
+    .seat-badge-3d {
+      position: relative;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       white-space: nowrap;
-      background: rgba(4, 20, 46, 0.9);
-      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(7, 27, 22, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f1f5f9;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
-      transition: background 0.2s, transform 0.2s;
+      transition: background 0.2s, transform 0.2s, border-color 0.2s;
       text-align: center;
     }
 
+    .seat-badge-wrap.active-turn .seat-badge-3d,
     .seat-badge-3d.active-turn {
-      background: var(--gold-500);
-      color: var(--royal-950);
-      border-color: #ffffff;
-      transform: translate(-50%, -50%) scale(1.08);
+      background: rgba(12, 36, 30, 0.96);
+      color: #f8e08e;
+      border-color: #f5c542;
+      box-shadow: 0 0 16px rgba(245, 197, 66, 0.35);
     }
 
     .seat-action-sub {
-      font-size: 10px;
-      opacity: 0.88;
-      margin-top: 2px;
+      font-size: 9.5px;
+      opacity: 0.82;
+      margin-top: 1px;
+      color: #cbd5e1;
     }
 
     /* HUD LAYER */
@@ -628,44 +661,89 @@
       flex: 1;
       min-width: 0;
       margin: 0 auto;
-      padding: 5px 10px !important;
-      border-radius: 13px !important;
-      max-width: min(460px, calc(100vw - 104px)) !important;
-      background: rgba(4, 20, 46, 0.82) !important;
+      padding: 7px 14px !important;
+      border-radius: 16px !important;
+      max-width: min(500px, calc(100vw - 112px)) !important;
+      background: rgba(7, 25, 21, 0.88) !important;
+      border: 1px solid rgba(212, 175, 55, 0.36) !important;
     }
 
     .scoreboard-meta {
-      font-size: 9.5px !important;
-      margin-bottom: 3px !important;
-      letter-spacing: 0.03em;
+      font-size: 10px !important;
+      margin-bottom: 5px !important;
+      letter-spacing: 0.05em;
+      color: #e6c667 !important;
     }
 
     .scoreboard-grid {
-      gap: 4px !important;
+      gap: 6px !important;
     }
 
     .score-cell {
-      padding: 2px 4px !important;
-      border-radius: 7px !important;
+      padding: 4px 6px !important;
+      border-radius: 10px !important;
+      background: rgba(16, 40, 34, 0.82) !important;
+      border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    }
+    .score-cell.is-turn {
+      background: #f5c542 !important;
+      color: #071914 !important;
+      border-color: #fde68a !important;
     }
     .score-cell .sc-name {
-      font-size: 9.5px;
-      line-height: 1.15;
+      font-size: 10px;
+      line-height: 1.2;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      opacity: 0.9;
     }
     .score-cell .sc-val {
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 900;
-      line-height: 1.15;
+      line-height: 1.2;
     }
 
     .turn-banner {
-      padding: 4px 14px !important;
-      font-size: 11.5px !important;
+      padding: 6px 18px !important;
+      font-size: 12.5px !important;
+      font-weight: 800;
+      border-radius: 999px;
       pointer-events: none;
+      margin: 0 auto 8px;
+      background: rgba(7, 27, 22, 0.9) !important;
+      border: 1px solid rgba(212, 175, 55, 0.4) !important;
+      color: #f8e08e;
     }
+    .turn-banner.my-turn {
+      background: #f5c542 !important;
+      color: #071a14 !important;
+      border-color: #fde68a !important;
+      box-shadow: 0 4px 18px rgba(245, 197, 66, 0.45);
+    }
+
+    .btn-pass-pill {
+      pointer-events: auto;
+      background: #f5c542 !important;
+      color: #071a14 !important;
+      font-weight: 800 !important;
+      border-radius: 14px !important;
+      padding: 10px 20px !important;
+      font-size: 13px !important;
+      box-shadow: 0 6px 20px rgba(245, 197, 66, 0.35);
+    }
+
+    .hud-chat-btn {
+      pointer-events: auto;
+      background: rgba(7, 27, 22, 0.88) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 14px !important;
+      padding: 9px 14px !important;
+      font-size: 12.5px !important;
+      color: #e2e8f0 !important;
+    }
+
+    .hud-mobile-only { display: none !important; }
 
     /* Quick-Play Action Bar di atas kartu tangan untuk kontrol instan di HP & Desktop */
     .quick-action-bar {
@@ -790,11 +868,16 @@
         font-size: 15px !important;
       }
 
-      /* Posisi badge 3 lawan di mobile portrait: rapi di bawah turn-banner & di sisi luar tanpa menutupi rantai kartu */
+      /* Posisi badge 3 lawan di mobile portrait: rapi di luar area rantai kartu */
+      .seat-avatar-ring {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+      }
       .seat-badge-3d {
-        font-size: 9px;
-        padding: 3px 7px;
-        max-width: 98px;
+        font-size: 9.5px;
+        padding: 3px 8px;
+        max-width: 108px;
         overflow: hidden;
         text-overflow: ellipsis;
         line-height: 1.18;
@@ -803,31 +886,35 @@
         font-size: 8px;
         margin-top: 1px;
       }
-      .seat-badge-3d.seat-top {
+      .seat-badge-wrap.seat-top {
         left: 50% !important;
-        top: calc(env(safe-area-inset-top, 0px) + 108px) !important;
+        top: calc(env(safe-area-inset-top, 0px) + 94px) !important;
         transform: translateX(-50%) !important;
-        max-width: 46vw;
       }
-      .seat-badge-3d.seat-top.active-turn {
-        transform: translateX(-50%) scale(1.04) !important;
+      .seat-badge-wrap.seat-left {
+        left: 50px !important;
+        top: 39% !important;
       }
-      .seat-badge-3d.seat-left {
-        left: 6px !important;
-        top: 32% !important;
-        transform: translateY(-50%) !important;
-      }
-      .seat-badge-3d.seat-left.active-turn {
-        transform: translateY(-50%) scale(1.04) !important;
-      }
-      .seat-badge-3d.seat-right {
+      .seat-badge-wrap.seat-right {
         left: auto !important;
         right: 6px !important;
-        top: 32% !important;
+        top: 39% !important;
         transform: translateY(-50%) !important;
       }
-      .seat-badge-3d.seat-right.active-turn {
-        transform: translateY(-50%) scale(1.04) !important;
+      .hud-mobile-only { display: inline-flex !important; }
+      .hud-chat-label { display: none; }
+      .hud-bottom {
+        align-items: center;
+        gap: 8px;
+      }
+      .btn-pass-pill {
+        flex: 1;
+        max-width: 210px;
+        padding: 10px 14px !important;
+        font-size: 12.5px !important;
+      }
+      .turn-banner {
+        margin-bottom: 10px;
       }
 
       .quick-action-bar {
@@ -1014,11 +1101,10 @@
             ⚙️
           </button>
         </div>
-
-        <div id="hud-turn-banner" class="turn-banner glass-panel">Menunggu sinkronisasi...</div>
       </div>
 
       <div class="hud-bottom-wrap">
+        <div id="hud-turn-banner" class="turn-banner glass-panel">Menunggu sinkronisasi...</div>
         <div id="hud-quick-bar" class="quick-action-bar hidden"></div>
 
         <div class="hud-bottom">
@@ -1030,13 +1116,17 @@
                 <button type="submit" class="btn btn-gold" style="padding:6px 12px; font-size:12px;">Kirim</button>
               </form>
             </div>
-            <button class="btn glass-panel" style="padding:8px 12px; font-size:12px;" onclick="UI.toggleChat()">
-              💬 Chat Mabar
+            <button class="btn hud-chat-btn" onclick="UI.toggleChat()" aria-label="Chat Mabar">
+              💬 <span class="hud-chat-label">Chat Mabar</span>
             </button>
           </div>
 
-          <button id="btn-pass" class="btn btn-danger hidden" style="pointer-events:auto; padding:10px 18px; font-size:13px;" onclick="GameController.playerPass()">
-            ⏭ PASS GILIRAN
+          <button id="btn-pass" class="btn btn-pass-pill hidden" onclick="GameController.playerPass()">
+            Lewati giliran
+          </button>
+
+          <button type="button" class="btn hud-chat-btn hud-mobile-only" onclick="UI.openSettings()" aria-label="Pengaturan">
+            🎛️
           </button>
         </div>
       </div>
@@ -1852,9 +1942,11 @@
         6: [[-0.13, -0.15], [0.13, -0.15], [-0.13, 0], [0.13, 0], [-0.13, 0.15], [0.13, 0.15]]
       };
 
-      let tileBodyGeo, facePlaneGeo, pipGeo, dividerGeo, handHitboxGeo, ghostHitboxGeo, glowGeo, contactRimGeo;
+      let tileBodyGeo, facePlaneGeo, ghostSlotGeo, pipGeo, dividerGeo, handHitboxGeo, ghostHitboxGeo, glowGeo, contactRimGeo;
+      let landscapeTableGroup = null, portraitTableGroup = null;
       let sharedMats = null;
       const faceMatCache = new Map();
+      const ghostSlotMatCache = new Map();
 
       function isMobileDevice() {
         return window.innerWidth <= 820 || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -1943,58 +2035,105 @@
         return sharedMats;
       }
 
-      // Generator Tekstur Meja Kayu Realistis (Adaptif 512px di Mobile agar ringan & cepat)
-      function createRealisticWoodTextures(isMobile) {
+      // Generator Tekstur Felt Meja Kasino Emerald Realistis
+      function createEmeraldFeltTexture(isMobile) {
         const texSize = isMobile ? 512 : 1024;
-        const colorCanvas = document.createElement('canvas');
-        colorCanvas.width = texSize;
-        colorCanvas.height = texSize;
-        const ctx = colorCanvas.getContext('2d');
-
-        ctx.fillStyle = '#73411e';
-        ctx.fillRect(0, 0, texSize, texSize);
-
-        const plankCount = 8;
-        const plankH = texSize / plankCount;
-        const fiberCount = isMobile ? 75 : 140;
-        const stepX = isMobile ? 64 : 48;
-
-        for (let p = 0; p < plankCount; p++) {
-          const y0 = p * plankH;
-          ctx.fillStyle = p % 2 === 0 ? 'rgba(42, 19, 6, 0.13)' : 'rgba(182, 118, 62, 0.12)';
-          ctx.fillRect(0, y0, texSize, plankH);
-
-          for (let i = 0; i < fiberCount; i++) {
-            const y = y0 + Math.random() * plankH;
-            const darkFiber = i % 3 === 0;
-            ctx.strokeStyle = darkFiber ? 'rgba(36, 15, 4, 0.22)' : 'rgba(160, 98, 48, 0.15)';
-            ctx.lineWidth = (isMobile ? 0.6 : 0.8) + Math.random() * 1.5;
-
-            ctx.beginPath();
-            ctx.moveTo(0, y);
-            for (let x = 0; x <= texSize; x += stepX) {
-              const wave = Math.sin((x + p * 120) * 0.015) * (texSize / 280) + Math.cos(x * 0.04 + i) * 0.6;
-              ctx.lineTo(x, y + wave);
-            }
-            ctx.stroke();
-          }
-
-          ctx.fillStyle = 'rgba(22, 9, 2, 0.58)';
-          ctx.fillRect(0, y0, texSize, Math.max(2, Math.round(texSize / 360)));
-        }
+        const canvas = document.createElement('canvas');
+        canvas.width = texSize;
+        canvas.height = texSize;
+        const ctx = canvas.getContext('2d');
 
         const half = texSize / 2;
-        const vig = ctx.createRadialGradient(half, half, texSize * 0.14, half, half, texSize * 0.66);
-        vig.addColorStop(0, 'rgba(255, 222, 175, 0.10)');
-        vig.addColorStop(1, 'rgba(24, 10, 3, 0.32)');
-        ctx.fillStyle = vig;
+        const rad = ctx.createRadialGradient(half, half * 0.92, texSize * 0.06, half, half, texSize * 0.72);
+        rad.addColorStop(0, '#136b57');
+        rad.addColorStop(0.52, '#0b4c3e');
+        rad.addColorStop(1, '#062c24');
+        ctx.fillStyle = rad;
         ctx.fillRect(0, 0, texSize, texSize);
 
-        const map = new THREE.CanvasTexture(colorCanvas);
-        map.wrapS = THREE.RepeatWrapping;
-        map.wrapT = THREE.RepeatWrapping;
-        map.repeat.set(2, 1.4);
+        // Tekstur serat halus felt
+        const dots = isMobile ? 2200 : 5000;
+        for (let i = 0; i < dots; i++) {
+          const x = Math.random() * texSize;
+          const y = Math.random() * texSize;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.018)' : 'rgba(0,0,0,0.03)';
+          ctx.fillRect(x, y, 2, 2);
+        }
+
+        const map = new THREE.CanvasTexture(canvas);
+        map.encoding = THREE.sRGBEncoding;
         return map;
+      }
+
+      function createRoundedRectShape(w, h, r) {
+        const shape = new THREE.Shape();
+        const hw = w / 2, hh = h / 2;
+        shape.moveTo(-hw + r, -hh);
+        shape.lineTo(hw - r, -hh);
+        shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
+        shape.lineTo(hw, hh - r);
+        shape.quadraticCurveTo(hw, hh, hw - r, hh);
+        shape.lineTo(-hw + r, hh);
+        shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
+        shape.lineTo(-hw, -hh + r);
+        shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+        return shape;
+      }
+
+      function buildRoundedCasinoTable(w, h, cornerR, feltMat, woodMat, goldMat) {
+        const grp = new THREE.Group();
+
+        // Permukaan felt emerald membulat
+        const feltShape = createRoundedRectShape(w, h, cornerR);
+        const feltGeo = new THREE.ExtrudeGeometry(feltShape, {
+          depth: 0.16,
+          curveSegments: 16,
+          bevelEnabled: false
+        });
+        feltGeo.rotateX(-Math.PI / 2);
+        // Normalize UVs ke 0..1 agar radial gradient felt tepat di tengah meja
+        const posAttr = feltGeo.attributes.position;
+        const uvAttr = feltGeo.attributes.uv;
+        for (let i = 0; i < posAttr.count; i++) {
+          uvAttr.setXY(i, (posAttr.getX(i) / w) + 0.5, (posAttr.getZ(i) / h) + 0.5);
+        }
+        const feltMesh = new THREE.Mesh(feltGeo, feltMat);
+        feltMesh.position.y = -0.16;
+        grp.add(feltMesh);
+
+        // Bingkai kayu walnut luar (outer rail) dengan lubang tengah rounded
+        const railPad = 0.28;
+        const outerShape = createRoundedRectShape(w + railPad * 2, h + railPad * 2, cornerR + railPad * 0.7);
+        const innerHole = createRoundedRectShape(w, h, cornerR);
+        outerShape.holes.push(innerHole);
+        const railGeo = new THREE.ExtrudeGeometry(outerShape, {
+          depth: 0.24,
+          curveSegments: 16,
+          bevelEnabled: true,
+          bevelSegments: 3,
+          bevelSize: 0.03,
+          bevelThickness: 0.03
+        });
+        railGeo.rotateX(-Math.PI / 2);
+        const railMesh = new THREE.Mesh(railGeo, woodMat);
+        railMesh.position.y = -0.12;
+        grp.add(railMesh);
+
+        // Garis trim emas tipis di tepi dalam rail
+        const trimOuter = createRoundedRectShape(w + 0.03, h + 0.03, cornerR + 0.015);
+        const trimInner = createRoundedRectShape(w - 0.02, h - 0.02, Math.max(0.1, cornerR - 0.01));
+        trimOuter.holes.push(trimInner);
+        const trimGeo = new THREE.ExtrudeGeometry(trimOuter, {
+          depth: 0.015,
+          curveSegments: 16,
+          bevelEnabled: false
+        });
+        trimGeo.rotateX(-Math.PI / 2);
+        const trimMesh = new THREE.Mesh(trimGeo, goldMat);
+        trimMesh.position.y = 0.002;
+        grp.add(trimMesh);
+
+        return grp;
       }
 
       function drawRoundedRectPath(ctx, x, y, w, h, r) {
@@ -2022,45 +2161,37 @@
         const ctx = canvas.getContext('2d');
 
         if (faceDown) {
-          // Belakang kartu mewah Royal Navy + Bingkai Emas
+          // Belakang kartu Emerald-Teal bergaris diagonal + bingkai gading emas sesuai konsep PDF
           drawRoundedRectPath(ctx, 4, 4, W - 8, H - 8, 44);
           const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-          bgGrad.addColorStop(0, '#0c2c66');
-          bgGrad.addColorStop(0.5, '#071d45');
-          bgGrad.addColorStop(1, '#04122e');
+          bgGrad.addColorStop(0, '#116150');
+          bgGrad.addColorStop(0.5, '#0b4539');
+          bgGrad.addColorStop(1, '#062d25');
           ctx.fillStyle = bgGrad;
           ctx.fill();
 
-          ctx.strokeStyle = 'rgba(212, 175, 55, 0.72)';
-          ctx.lineWidth = 8;
-          drawRoundedRectPath(ctx, 22, 22, W - 44, H - 44, 30);
-          ctx.stroke();
-
-          ctx.strokeStyle = 'rgba(248, 224, 142, 0.30)';
-          ctx.lineWidth = 3;
-          drawRoundedRectPath(ctx, 38, 38, W - 76, H - 76, 20);
-          ctx.stroke();
-
-          // Ornamen berlian emas di tengah belakang kartu
           ctx.save();
-          ctx.translate(W / 2, H / 2);
-          ctx.fillStyle = 'rgba(212, 175, 55, 0.25)';
-          ctx.strokeStyle = 'rgba(248, 224, 142, 0.75)';
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(0, -110);
-          ctx.lineTo(75, 0);
-          ctx.lineTo(0, 110);
-          ctx.lineTo(-75, 0);
-          ctx.closePath();
-          ctx.fill();
+          drawRoundedRectPath(ctx, 26, 26, W - 52, H - 52, 26);
+          ctx.clip();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+          ctx.lineWidth = 10;
+          for (let d = -H; d < W + H; d += 44) {
+            ctx.beginPath();
+            ctx.moveTo(d, 0);
+            ctx.lineTo(d + H * 0.65, H);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.strokeStyle = 'rgba(235, 224, 195, 0.78)';
+          ctx.lineWidth = 10;
+          drawRoundedRectPath(ctx, 18, 18, W - 36, H - 36, 32);
           ctx.stroke();
 
-          ctx.fillStyle = '#f8e08e';
-          ctx.beginPath();
-          ctx.arc(0, 0, 16, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.50)';
+          ctx.lineWidth = 3;
+          drawRoundedRectPath(ctx, 34, 34, W - 68, H - 68, 22);
+          ctx.stroke();
         } else {
           const isUnplayable = cardState === 'UNPLAYABLE';
           const isRecommended = cardState === 'RECOMMENDED';
@@ -2266,54 +2397,66 @@
         return { group, hitMesh };
       }
 
-      // Kartu bayangan (ghost domino) transparan di kiri / kanan papan
-      function buildGhostDominoMesh(tile, userData) {
+      function getGhostSlotMaterial(labelText) {
+        const key = String(labelText);
+        if (ghostSlotMatCache.has(key)) return ghostSlotMatCache.get(key);
+
+        const W = 256, H = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        drawRoundedRectPath(ctx, 10, 10, W - 20, H - 20, 32);
+        ctx.fillStyle = 'rgba(245, 197, 66, 0.10)';
+        ctx.fill();
+
+        ctx.setLineDash([22, 16]);
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = 'rgba(245, 197, 66, 0.88)';
+        drawRoundedRectPath(ctx, 12, 12, W - 24, H - 24, 30);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#f5c542';
+        ctx.font = '800 108px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(key, W / 2, H / 2 + 4);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        if (renderer) tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+        const mat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          opacity: 0.92,
+          depthWrite: false
+        });
+        ghostSlotMatCache.set(key, mat);
+        return mat;
+      }
+
+      // Slot target putus-putus emas dengan angka ujung (sesuai desain konsep PDF)
+      function buildGhostSlotMesh(endValue, userData) {
         const mats = ensureSharedMaterials();
         const group = new THREE.Group();
 
-        const bodyMat = new THREE.MeshBasicMaterial({
-          color: 0xfef08a,
-          transparent: true,
-          opacity: 0.44,
-          depthWrite: false
-        });
-        const bodyMesh = new THREE.Mesh(tileBodyGeo, bodyMat);
-        group.add(bodyMesh);
-
-        const divMat = new THREE.MeshBasicMaterial({
-          color: 0x92400e,
-          transparent: true,
-          opacity: 0.52,
-          depthWrite: false
-        });
-        const divMesh = new THREE.Mesh(dividerGeo, divMat);
-        divMesh.position.y = 0.082;
-        group.add(divMesh);
-
-        const pipMat = new THREE.MeshBasicMaterial({
-          color: 0xdc2626,
-          transparent: true,
-          opacity: 0.65,
-          depthWrite: false
-        });
-
-        PIP_LAYOUTS[tile.left].forEach(([px, pz]) => {
-          const p = new THREE.Mesh(pipGeo, pipMat);
-          p.position.set(px, 0.081, -0.25 + pz);
-          group.add(p);
-        });
-        PIP_LAYOUTS[tile.right].forEach(([px, pz]) => {
-          const p = new THREE.Mesh(pipGeo, pipMat);
-          p.position.set(px, 0.081, 0.25 + pz);
-          group.add(p);
-        });
+        const baseMat = getGhostSlotMaterial(endValue);
+        const slotMat = baseMat.clone();
+        const slotMesh = new THREE.Mesh(ghostSlotGeo, slotMat);
+        slotMesh.position.y = 0.015;
+        group.add(slotMesh);
 
         // Hitbox sentuh luas agar mudah diklik/tap di desktop maupun HP
         const hitMesh = new THREE.Mesh(ghostHitboxGeo, mats.invisibleHit);
         hitMesh.userData = userData;
         group.add(hitMesh);
 
-        return { group, hitMesh, materials: [bodyMat, divMat, pipMat] };
+        return { group, hitMesh, materials: [slotMat] };
       }
 
       function init() {
@@ -2342,39 +2485,34 @@
         }
 
         scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x160b05);
+        scene.background = new THREE.Color(0x041511);
 
         camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
         raycaster = new THREE.Raycaster();
         pointer = new THREE.Vector2();
 
         // Pencahayaan hangat merata dari atas tanpa bayangan hitam keras
-        const hemiLight = new THREE.HemisphereLight(0xfff9ee, 0x6b3a1c, 0.96);
+        const hemiLight = new THREE.HemisphereLight(0xfffdf6, 0x0a382c, 1.0);
         scene.add(hemiLight);
 
-        const dirLight = new THREE.DirectionalLight(0xfff4e0, 0.78);
-        dirLight.position.set(2.5, 12.5, 3.8);
+        const dirLight = new THREE.DirectionalLight(0xfff8eb, 0.72);
+        dirLight.position.set(2.0, 13.0, 3.2);
         dirLight.castShadow = false;
         scene.add(dirLight);
 
-        const warmFill = new THREE.PointLight(0xffca88, 0.35);
-        warmFill.position.set(-4.2, 7.0, -3.2);
+        const warmFill = new THREE.PointLight(0xffe1a8, 0.28);
+        warmFill.position.set(-4.0, 7.5, -2.8);
         scene.add(warmFill);
 
-        const woodMap = createRealisticWoodTextures(isMobile);
-        const tableMat = new THREE.MeshStandardMaterial({
-          map: woodMap,
-          roughness: 0.42,
-          metalness: 0.03
+        const feltMap = createEmeraldFeltTexture(isMobile);
+        const feltMat = new THREE.MeshStandardMaterial({
+          map: feltMap,
+          roughness: 0.82,
+          metalness: 0.02
         });
-        const tableMesh = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.24, 7.8), tableMat);
-        tableMesh.position.set(0, -0.12, 0);
-        tableMesh.receiveShadow = false;
-        scene.add(tableMesh);
-
-        const mahoganyMat = new THREE.MeshStandardMaterial({
-          color: 0x3b1c0b,
-          roughness: 0.35,
+        const walnutMat = new THREE.MeshStandardMaterial({
+          color: 0x624024,
+          roughness: 0.42,
           metalness: 0.06
         });
         const goldInlayMat = new THREE.MeshStandardMaterial({
@@ -2383,33 +2521,19 @@
           roughness: 0.28
         });
 
-        const rails = [
-          { args: [13.1, 0.32, 0.32], pos: [0, 0.06, -3.98] },
-          { args: [13.1, 0.32, 0.32], pos: [0, 0.06, 3.98] },
-          { args: [0.32, 0.32, 7.64], pos: [-6.39, 0.06, 0] },
-          { args: [0.32, 0.32, 7.64], pos: [6.39, 0.06, 0] }
-        ];
-        rails.forEach(r => {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(...r.args), mahoganyMat);
-          m.position.set(...r.pos);
-          scene.add(m);
-        });
+        landscapeTableGroup = buildRoundedCasinoTable(12.2, 7.2, 0.95, feltMat, walnutMat, goldInlayMat);
+        scene.add(landscapeTableGroup);
 
-        const inlays = [
-          { args: [12.56, 0.02, 0.04], pos: [0, 0.005, -3.80] },
-          { args: [12.56, 0.02, 0.04], pos: [0, 0.005, 3.80] },
-          { args: [0.04, 0.02, 7.56], pos: [-6.21, 0.005, 0] },
-          { args: [0.04, 0.02, 7.56], pos: [6.21, 0.005, 0] }
-        ];
-        inlays.forEach(inl => {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(...inl.args), goldInlayMat);
-          m.position.set(...inl.pos);
-          scene.add(m);
-        });
+        portraitTableGroup = buildRoundedCasinoTable(6.1, 8.9, 0.85, feltMat, walnutMat, goldInlayMat);
+        portraitTableGroup.position.set(0, 0, -0.35);
+        portraitTableGroup.visible = false;
+        scene.add(portraitTableGroup);
 
         tileBodyGeo = createBeveledDominoGeometry();
         facePlaneGeo = new THREE.PlaneGeometry(0.474, 0.994);
         facePlaneGeo.rotateX(-Math.PI / 2);
+        ghostSlotGeo = new THREE.PlaneGeometry(0.50, 1.02);
+        ghostSlotGeo.rotateX(-Math.PI / 2);
         pipGeo = new THREE.SphereGeometry(0.042, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
         dividerGeo = new THREE.BoxGeometry(0.4, 0.008, 0.02);
         handHitboxGeo = new THREE.BoxGeometry(0.72, 0.55, 1.44);
@@ -2436,6 +2560,7 @@
         updateCamera();
         window.addEventListener('resize', onResize, { passive: true });
         renderer.domElement.addEventListener('pointerdown', onPointerDown, { passive: false });
+        renderer.domElement.addEventListener('pointermove', onPointerMove, { passive: true });
 
         isInitialized = true;
         markDirty();
@@ -2460,25 +2585,47 @@
         const aspect = window.innerWidth / Math.max(1, window.innerHeight);
         camera.aspect = aspect;
         const isPortrait = aspect < 0.85;
+        const usePortraitTable = isPortrait && cameraMode === 'TOP_DOWN';
+
+        if (landscapeTableGroup && portraitTableGroup) {
+          landscapeTableGroup.visible = !usePortraitTable;
+          portraitTableGroup.visible = usePortraitTable;
+        }
 
         // Perluas FOV sedikit pada HP portrait sangat ramping (mis. 360x800) agar seluruh meja & kartu samping terlihat utuh
-        camera.fov = isPortrait ? (aspect < 0.56 ? 49 : 46) : 44;
+        camera.fov = isPortrait ? (aspect < 0.56 ? 48 : 45) : 44;
 
         if (cameraMode === 'TOP_DOWN') {
-          camera.position.set(0, isPortrait ? 14.8 : 11.6, -0.35);
-          camera.lookAt(0, 0, -0.55);
+          if (isPortrait) {
+            camera.position.set(0, 14.5, -0.05);
+            camera.lookAt(0, 0, -0.05);
+          } else {
+            camera.position.set(0, 11.4, -0.2);
+            camera.lookAt(0, 0, -0.2);
+          }
         } else {
           if (isPortrait) {
-            camera.position.set(0, 11.4, 7.85);
-            camera.lookAt(0, 0, 0.42);
-          } else if (aspect < 1.35) {
-            camera.position.set(0, 8.8, 6.3);
+            camera.position.set(0, 11.2, 8.2);
             camera.lookAt(0, 0, 0.35);
+          } else if (aspect < 1.35) {
+            camera.position.set(0, 8.8, 6.4);
+            camera.lookAt(0, 0, 0.32);
           } else {
-            camera.position.set(0, 7.3, 5.4);
-            camera.lookAt(0, 0, 0.3);
+            camera.position.set(0, 7.6, 5.8);
+            camera.lookAt(0, 0, 0.25);
           }
         }
+
+        if (handGroup) {
+          if (usePortraitTable) {
+            handGroup.position.set(0, 0.42, 4.65);
+          } else if (cameraMode === 'TOP_DOWN') {
+            handGroup.position.set(0, 0.42, 3.85);
+          } else {
+            handGroup.position.set(0, 0.38, 3.25);
+          }
+        }
+
         camera.updateProjectionMatrix();
         markDirty();
         if (lastViewCache) updateSeatOverlays(lastViewCache);
@@ -2491,6 +2638,16 @@
         if (lastViewCache) {
           GameController.refreshLayoutOnResize();
         }
+      }
+
+      function onPointerMove(ev) {
+        if (ev.pointerType !== 'mouse' || !camera || !renderer || interactiveObjects.length === 0) return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(interactiveObjects, false);
+        renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'default';
       }
 
       function onPointerDown(ev) {
@@ -2583,7 +2740,7 @@
               const simPlaced = GapleEngine.layoutChain([simNode], isPortrait);
               const gp = simPlaced[0];
               if (gp) {
-                const { group, hitMesh, materials } = buildGhostDominoMesh(previewTile, {
+                const { group, hitMesh, materials } = buildGhostSlotMesh('+', {
                   type: 'GHOST_TILE',
                   tileId: previewTile.id,
                   end: 'RIGHT'
@@ -2605,7 +2762,7 @@
                 const simPlaced = GapleEngine.layoutChain(simRaw, isPortrait);
                 const gp = simPlaced[0];
                 if (gp) {
-                  const { group, hitMesh, materials } = buildGhostDominoMesh(previewTile, {
+                  const { group, hitMesh, materials } = buildGhostSlotMesh(view.leftEnd, {
                     type: 'GHOST_TILE',
                     tileId: previewTile.id,
                     end: 'LEFT'
@@ -2628,7 +2785,7 @@
                 const simPlaced = GapleEngine.layoutChain(simRaw, isPortrait);
                 const gp = simPlaced[simPlaced.length - 1];
                 if (gp) {
-                  const { group, hitMesh, materials } = buildGhostDominoMesh(previewTile, {
+                  const { group, hitMesh, materials } = buildGhostSlotMesh(view.rightEnd, {
                     type: 'GHOST_TILE',
                     tileId: previewTile.id,
                     end: 'RIGHT'
@@ -2645,15 +2802,18 @@
           }
         }
 
-        // Auto-fit & center boardGroup + endMarkersGroup agar rantai kartu selalu berada di dalam meja kayu
-        const safeHalfW = isPortrait ? Math.min(2.70, Math.max(1.85, visHalfW - 0.62)) : 4.55;
-        const safeHalfZ = isPortrait ? 1.92 : 2.25;
-        const safeCenterZ = isPortrait ? -0.26 : -0.15;
+        // Auto-fit & center boardGroup + endMarkersGroup agar rantai kartu selalu berada di dalam felt meja
+        const usePortraitTable = isPortrait && cameraMode === 'TOP_DOWN';
+        const safeHalfW = usePortraitTable
+          ? 2.45
+          : (isPortrait ? Math.min(2.65, Math.max(1.85, visHalfW - 0.68)) : (cameraMode === 'TOP_DOWN' ? 4.25 : 4.45));
+        const safeHalfZ = usePortraitTable ? 1.85 : (isPortrait ? 1.78 : 2.10);
+        const safeCenterZ = usePortraitTable ? 0.85 : (isPortrait ? -0.22 : -0.15);
 
         if (minX < Infinity) {
           const chainW = Math.max(0.5, maxX - minX);
           const chainZ = Math.max(0.5, maxZ - minZ);
-          const fitScale = Math.max(0.48, Math.min(defaultBoardScale, (safeHalfW * 2) / chainW, (safeHalfZ * 2) / chainZ));
+          const fitScale = Math.max(0.46, Math.min(defaultBoardScale, (safeHalfW * 2) / chainW, (safeHalfZ * 2) / chainZ));
           const cx = (minX + maxX) * 0.5;
           const cz = (minZ + maxZ) * 0.5;
           boardGroup.scale.setScalar(fitScale);
@@ -2671,11 +2831,11 @@
         const myHand = view.myHand;
         const maxPortraitHandSpan = Math.max(2.6, (visHalfW * 2) - 0.85);
         const portraitStep = myHand.length > 1
-          ? Math.min(0.55, maxPortraitHandSpan / (myHand.length - 1))
-          : 0.55;
+          ? Math.min(0.58, maxPortraitHandSpan / (myHand.length - 1))
+          : 0.58;
         const baseSpacing = isPortrait
           ? portraitStep
-          : (myHand.length > 6 ? 0.57 : 0.61);
+          : (myHand.length > 6 ? 0.58 : 0.62);
         const startX = -((myHand.length - 1) * baseSpacing) / 2;
 
         myHand.forEach((tile, idx) => {
@@ -2691,24 +2851,41 @@
             userData: { type: 'HAND_TILE', tileId: tile.id, isLegal }
           });
 
-          const scaleBoost = rawState === 'UNPLAYABLE' ? 0.97 : 1.01;
+          const scaleBoost = rawState === 'UNPLAYABLE' ? 0.96 : 1.02;
           group.position.set(startX + idx * baseSpacing, group.position.y, 0);
-          group.rotation.set(-0.38, 0, 0);
+          group.rotation.set(cameraMode === 'TOP_DOWN' ? 0 : -0.34, 0, 0);
           group.scale.setScalar((isPortrait ? 0.92 : 1.02) * scaleBoost);
           handGroup.add(group);
           if (isMyTurn) interactiveObjects.push(hitMesh);
         });
 
-        // 4. Kartu Tertutup 3 Lawan (terkalibrasi rapi di tepi meja agar tidak bertabrakan dengan rantai kartu)
-        const sideX = isPortrait ? Math.min(3.60, Math.max(2.90, visHalfW * 0.88)) : 5.25;
-        const topZ = cameraMode === 'TOP_DOWN' ? -3.05 : (isPortrait ? -2.95 : -3.10);
-        const sideStepZ = isPortrait ? 0.25 : 0.35;
-        const topStepX = isPortrait ? 0.27 : 0.37;
-        const relSeats = [
-          { seatIdx: (view.mySeat + 1) % 4, anchor: [-sideX, 0.08, -0.15], rotY: Math.PI / 2, step: [0, 0, sideStepZ] },
-          { seatIdx: (view.mySeat + 2) % 4, anchor: [0, 0.08, topZ], rotY: 0, step: [topStepX, 0, 0] },
-          { seatIdx: (view.mySeat + 3) % 4, anchor: [sideX, 0.08, -0.15], rotY: -Math.PI / 2, step: [0, 0, sideStepZ] }
-        ];
+        // 4. Kartu Tertutup 3 Lawan (adaptif Desktop/Mobile & 3D/Top-Down sesuai konsep PDF)
+        let relSeats;
+        const oppScale = isPortrait ? 0.42 : (cameraMode === 'TOP_DOWN' ? 0.48 : 0.52);
+
+        if (usePortraitTable) {
+          relSeats = [
+            { seatIdx: (view.mySeat + 1) % 4, anchor: [-1.85, 0.08, -1.35], rotY: 0, step: [0.24, 0, 0] },
+            { seatIdx: (view.mySeat + 2) % 4, anchor: [0, 0.08, -2.55], rotY: 0, step: [0.26, 0, 0] },
+            { seatIdx: (view.mySeat + 3) % 4, anchor: [1.85, 0.08, -1.35], rotY: 0, step: [0.24, 0, 0] }
+          ];
+        } else if (cameraMode === 'TOP_DOWN') {
+          relSeats = [
+            { seatIdx: (view.mySeat + 1) % 4, anchor: [-4.35, 0.08, 0.45], rotY: 0, step: [0.28, 0, 0] },
+            { seatIdx: (view.mySeat + 2) % 4, anchor: [0, 0.08, -2.20], rotY: 0, step: [0.30, 0, 0] },
+            { seatIdx: (view.mySeat + 3) % 4, anchor: [4.35, 0.08, 0.45], rotY: 0, step: [0.28, 0, 0] }
+          ];
+        } else {
+          const sideX = isPortrait ? Math.min(3.55, Math.max(2.90, visHalfW * 0.86)) : 5.05;
+          const topZ = isPortrait ? -2.75 : -2.95;
+          const sideStepZ = isPortrait ? 0.25 : 0.33;
+          const topStepX = isPortrait ? 0.27 : 0.35;
+          relSeats = [
+            { seatIdx: (view.mySeat + 1) % 4, anchor: [-sideX, 0.08, -0.15], rotY: Math.PI / 2, step: [0, 0, sideStepZ] },
+            { seatIdx: (view.mySeat + 2) % 4, anchor: [0, 0.08, topZ], rotY: 0, step: [topStepX, 0, 0] },
+            { seatIdx: (view.mySeat + 3) % 4, anchor: [sideX, 0.08, -0.15], rotY: -Math.PI / 2, step: [0, 0, sideStepZ] }
+          ];
+        }
 
         relSeats.forEach(cfg => {
           const seatObj = view.seats[cfg.seatIdx];
@@ -2717,7 +2894,7 @@
           for (let i = 0; i < count; i++) {
             const f = offsetStart + i;
             const { group } = buildDominoMesh({ left: 0, right: 0 }, { faceDown: true });
-            group.scale.setScalar(isPortrait ? 0.40 : 0.55);
+            group.scale.setScalar(oppScale);
             group.rotation.set(0, cfg.rotY, 0);
             group.position.set(
               cfg.anchor[0] + f * cfg.step[0],
@@ -2737,12 +2914,30 @@
         if (!camera || !container) return;
 
         const isMobile = window.innerWidth <= 768;
-        const topBadgeZ = cameraMode === 'TOP_DOWN' ? -2.15 : -2.25;
-        const worldAnchors = [
-          { seatIdx: (view.mySeat + 1) % 4, pos: new THREE.Vector3(-4.95, 0.65, 0), posClass: 'seat-left' },
-          { seatIdx: (view.mySeat + 2) % 4, pos: new THREE.Vector3(0, 0.65, topBadgeZ), posClass: 'seat-top' },
-          { seatIdx: (view.mySeat + 3) % 4, pos: new THREE.Vector3(4.95, 0.65, 0), posClass: 'seat-right' }
-        ];
+        const isPortrait = isPortraitViewport();
+        const usePortraitTable = isPortrait && cameraMode === 'TOP_DOWN';
+        const showAvatars = cameraMode === 'TOP_DOWN';
+
+        let worldAnchors;
+        if (usePortraitTable) {
+          worldAnchors = [
+            { seatIdx: (view.mySeat + 1) % 4, pos: new THREE.Vector3(-1.85, 0.35, -1.95), posClass: 'seat-left' },
+            { seatIdx: (view.mySeat + 2) % 4, pos: new THREE.Vector3(0, 0.35, -3.35), posClass: 'seat-top' },
+            { seatIdx: (view.mySeat + 3) % 4, pos: new THREE.Vector3(1.85, 0.35, -1.95), posClass: 'seat-right' }
+          ];
+        } else if (cameraMode === 'TOP_DOWN') {
+          worldAnchors = [
+            { seatIdx: (view.mySeat + 1) % 4, pos: new THREE.Vector3(-4.35, 0.45, -0.55), posClass: 'seat-left' },
+            { seatIdx: (view.mySeat + 2) % 4, pos: new THREE.Vector3(0, 0.45, -2.95), posClass: 'seat-top' },
+            { seatIdx: (view.mySeat + 3) % 4, pos: new THREE.Vector3(4.35, 0.45, -0.55), posClass: 'seat-right' }
+          ];
+        } else {
+          worldAnchors = [
+            { seatIdx: (view.mySeat + 1) % 4, pos: new THREE.Vector3(-4.85, 0.55, 0.15), posClass: 'seat-left' },
+            { seatIdx: (view.mySeat + 2) % 4, pos: new THREE.Vector3(0, 0.55, -3.55), posClass: 'seat-top' },
+            { seatIdx: (view.mySeat + 3) % 4, pos: new THREE.Vector3(4.85, 0.55, 0.15), posClass: 'seat-right' }
+          ];
+        }
 
         container.innerHTML = '';
         worldAnchors.forEach(item => {
@@ -2750,23 +2945,28 @@
           if (!p) return;
 
           const isActive = view.status === 'PLAYING' && view.currentTurn === item.seatIdx;
-          const badge = document.createElement('div');
-          badge.className = `seat-badge-3d ${item.posClass}` + (isActive ? ' active-turn' : '');
+          const wrap = document.createElement('div');
+          wrap.className = `seat-badge-wrap ${item.posClass}` + (isActive ? ' active-turn' : '');
 
-          if (!isMobile) {
+          if (!isMobile || usePortraitTable) {
             const v = item.pos.clone().project(camera);
             const x = (v.x * 0.5 + 0.5) * window.innerWidth;
             const y = (-(v.y * 0.5) + 0.5) * window.innerHeight;
-            const minTop = item.posClass === 'seat-top' ? 104 : 96;
-            badge.style.left = `${Math.max(76, Math.min(window.innerWidth - 76, x))}px`;
-            badge.style.top = `${Math.max(minTop, Math.min(window.innerHeight - 120, y))}px`;
+            const minTop = item.posClass === 'seat-top' ? 96 : 92;
+            wrap.style.left = `${Math.max(56, Math.min(window.innerWidth - 56, x))}px`;
+            wrap.style.top = `${Math.max(minTop, Math.min(window.innerHeight - 140, y))}px`;
           }
 
-          badge.innerHTML = `
-            <div>${p.isBot ? '🤖' : '🟢'} ${p.name} (${p.handCount ?? 0})</div>
-            ${p.lastAction ? `<div class="seat-action-sub">${p.lastAction}</div>` : ''}
+          const initial = (p.name || 'P').charAt(0).toUpperCase();
+          const countLabel = item.posClass === 'seat-top' && !isMobile ? `${p.handCount ?? 0} kartu` : `${p.handCount ?? 0}`;
+          wrap.innerHTML = `
+            ${showAvatars ? `<div class="seat-avatar-ring">${initial}</div>` : ''}
+            <div class="seat-badge-3d">
+              <div>${p.name} · ${countLabel}</div>
+              ${p.lastAction ? `<div class="seat-action-sub">${p.lastAction}</div>` : ''}
+            </div>
           `;
-          container.appendChild(badge);
+          container.appendChild(wrap);
         });
       }
 
@@ -2787,15 +2987,13 @@
           needsRender = true;
         }
 
-        // Denyut kartu bayangan dengan throttling (~14fps) agar GPU HP tetap dingin & bebas lag
+        // Denyut slot target putus-putus emas dengan throttling (~14fps)
         if (ghostMeshes.length > 0 && nowMs - lastGhostPulseAt > 70) {
           lastGhostPulseAt = nowMs;
-          const pulse = 0.38 + 0.14 * Math.sin(nowMs * 0.0038);
+          const pulse = 0.72 + 0.24 * Math.sin(nowMs * 0.004);
           for (let i = 0; i < ghostMeshes.length; i++) {
-            const [bodyMat, divMat, pipMat] = ghostMeshes[i];
-            bodyMat.opacity = pulse;
-            divMat.opacity = pulse + 0.08;
-            pipMat.opacity = pulse + 0.18;
+            const [slotMat] = ghostMeshes[i];
+            if (slotMat) slotMat.opacity = pulse;
           }
           needsRender = true;
         }
@@ -3240,11 +3438,14 @@
         const isMyTurn = roomData.currentTurn === mySeat;
         const rem = getRemainingTurnSeconds();
         const activeName = roomData.seats[roomData.currentTurn]?.name || 'Pemain';
+        const mins = Math.floor(rem / 60);
+        const secs = String(rem % 60).padStart(2, '0');
+        const timeStr = `${mins}:${secs}`;
 
         banner.className = 'turn-banner glass-panel' + (isMyTurn ? ' my-turn' : '');
         banner.textContent = isMyTurn
-          ? `Giliran Anda (${rem}d)`
-          : `Giliran ${activeName} (${rem}d)`;
+          ? `Giliran kamu · ${timeStr}`
+          : `Giliran ${activeName} · ${timeStr}`;
       }
 
       async function checkTimeoutAndBotWatchdog() {
