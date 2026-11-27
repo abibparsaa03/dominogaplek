@@ -888,17 +888,18 @@
       }
       .seat-badge-wrap.seat-top {
         left: 50% !important;
-        top: calc(env(safe-area-inset-top, 0px) + 94px) !important;
+        top: calc(env(safe-area-inset-top, 0px) + 92px) !important;
         transform: translateX(-50%) !important;
       }
       .seat-badge-wrap.seat-left {
-        left: 50px !important;
-        top: 39% !important;
+        left: 8px !important;
+        top: 24% !important;
+        transform: translateY(-50%) !important;
       }
       .seat-badge-wrap.seat-right {
         left: auto !important;
-        right: 6px !important;
-        top: 39% !important;
+        right: 8px !important;
+        top: 24% !important;
         transform: translateY(-50%) !important;
       }
       .hud-mobile-only { display: inline-flex !important; }
@@ -2524,8 +2525,8 @@
         landscapeTableGroup = buildRoundedCasinoTable(12.2, 7.2, 0.95, feltMat, walnutMat, goldInlayMat);
         scene.add(landscapeTableGroup);
 
-        portraitTableGroup = buildRoundedCasinoTable(6.1, 8.9, 0.85, feltMat, walnutMat, goldInlayMat);
-        portraitTableGroup.position.set(0, 0, -0.35);
+        portraitTableGroup = buildRoundedCasinoTable(6.1, 7.9, 0.85, feltMat, walnutMat, goldInlayMat);
+        portraitTableGroup.position.set(0, 0, -0.85);
         portraitTableGroup.visible = false;
         scene.add(portraitTableGroup);
 
@@ -2618,7 +2619,7 @@
 
         if (handGroup) {
           if (usePortraitTable) {
-            handGroup.position.set(0, 0.42, 4.65);
+            handGroup.position.set(0, 0.42, 3.68);
           } else if (cameraMode === 'TOP_DOWN') {
             handGroup.position.set(0, 0.42, 3.85);
           } else {
@@ -2807,8 +2808,8 @@
         const safeHalfW = usePortraitTable
           ? 2.45
           : (isPortrait ? Math.min(2.65, Math.max(1.85, visHalfW - 0.68)) : (cameraMode === 'TOP_DOWN' ? 4.25 : 4.45));
-        const safeHalfZ = usePortraitTable ? 1.85 : (isPortrait ? 1.78 : 2.10);
-        const safeCenterZ = usePortraitTable ? 0.85 : (isPortrait ? -0.22 : -0.15);
+        const safeHalfZ = usePortraitTable ? 1.55 : (isPortrait ? 1.72 : 2.10);
+        const safeCenterZ = usePortraitTable ? 0.35 : (isPortrait ? -0.15 : -0.15);
 
         if (minX < Infinity) {
           const chainW = Math.max(0.5, maxX - minX);
@@ -2865,9 +2866,9 @@
 
         if (usePortraitTable) {
           relSeats = [
-            { seatIdx: (view.mySeat + 1) % 4, anchor: [-1.85, 0.08, -1.35], rotY: 0, step: [0.24, 0, 0] },
-            { seatIdx: (view.mySeat + 2) % 4, anchor: [0, 0.08, -2.55], rotY: 0, step: [0.26, 0, 0] },
-            { seatIdx: (view.mySeat + 3) % 4, anchor: [1.85, 0.08, -1.35], rotY: 0, step: [0.24, 0, 0] }
+            { seatIdx: (view.mySeat + 1) % 4, anchor: [-1.85, 0.08, -1.75], rotY: 0, step: [0.24, 0, 0] },
+            { seatIdx: (view.mySeat + 2) % 4, anchor: [0, 0.08, -2.95], rotY: 0, step: [0.26, 0, 0] },
+            { seatIdx: (view.mySeat + 3) % 4, anchor: [1.85, 0.08, -1.75], rotY: 0, step: [0.24, 0, 0] }
           ];
         } else if (cameraMode === 'TOP_DOWN') {
           relSeats = [
@@ -2921,9 +2922,9 @@
         let worldAnchors;
         if (usePortraitTable) {
           worldAnchors = [
-            { seatIdx: (view.mySeat + 1) % 4, pos: new THREE.Vector3(-1.85, 0.35, -1.95), posClass: 'seat-left' },
-            { seatIdx: (view.mySeat + 2) % 4, pos: new THREE.Vector3(0, 0.35, -3.35), posClass: 'seat-top' },
-            { seatIdx: (view.mySeat + 3) % 4, pos: new THREE.Vector3(1.85, 0.35, -1.95), posClass: 'seat-right' }
+            { seatIdx: (view.mySeat + 1) % 4, pos: new THREE.Vector3(-1.85, 0.35, -2.35), posClass: 'seat-left' },
+            { seatIdx: (view.mySeat + 2) % 4, pos: new THREE.Vector3(0, 0.35, -3.70), posClass: 'seat-top' },
+            { seatIdx: (view.mySeat + 3) % 4, pos: new THREE.Vector3(1.85, 0.35, -2.35), posClass: 'seat-right' }
           ];
         } else if (cameraMode === 'TOP_DOWN') {
           worldAnchors = [
