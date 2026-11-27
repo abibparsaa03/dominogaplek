@@ -705,12 +705,12 @@
     }
 
     .turn-banner {
-      padding: 6px 18px !important;
-      font-size: 12.5px !important;
+      padding: 5px 16px !important;
+      font-size: 12px !important;
       font-weight: 800;
       border-radius: 999px;
       pointer-events: none;
-      margin: 0 auto 8px;
+      margin: 2px auto 0;
       background: rgba(7, 27, 22, 0.9) !important;
       border: 1px solid rgba(212, 175, 55, 0.4) !important;
       color: #f8e08e;
@@ -839,7 +839,7 @@
 
     /* Toast diposisikan rapi di bawah turn banner agar tidak menutupi kartu */
     #toast-banner {
-      top: calc(env(safe-area-inset-top, 0px) + 82px);
+      top: calc(env(safe-area-inset-top, 0px) + 112px);
       pointer-events: none;
       font-size: 12px;
       padding: 6px 14px;
@@ -911,11 +911,12 @@
       .btn-pass-pill {
         flex: 1;
         max-width: 210px;
-        padding: 10px 14px !important;
-        font-size: 12.5px !important;
+        padding: 9px 14px !important;
+        font-size: 12px !important;
       }
       .turn-banner {
-        margin-bottom: 10px;
+        margin-top: 2px;
+        margin-bottom: 0;
       }
 
       .quick-action-bar {
@@ -925,9 +926,9 @@
       }
       .quick-action-label { font-size: 10px; }
       .quick-action-btn {
-        padding: 5px 10px !important;
+        padding: 4px 10px !important;
         font-size: 10.5px !important;
-        min-height: 28px;
+        min-height: 26px;
       }
     }
 
@@ -1102,14 +1103,14 @@
             ⚙️
           </button>
         </div>
+        <div id="hud-turn-banner" class="turn-banner glass-panel">Menunggu sinkronisasi...</div>
       </div>
 
       <div class="hud-bottom-wrap">
-        <div id="hud-turn-banner" class="turn-banner glass-panel">Menunggu sinkronisasi...</div>
         <div id="hud-quick-bar" class="quick-action-bar hidden"></div>
 
         <div class="hud-bottom">
-          <div style="pointer-events:auto;">
+          <div style="pointer-events:auto; display:flex; align-items:center; gap:6px;">
             <div id="hud-chat-box" class="chat-box glass-panel hidden">
               <div id="hud-chat-log" class="chat-log"></div>
               <form onsubmit="GameController.sendChat(event)" style="display:flex; gap:6px;">
@@ -1119,6 +1120,9 @@
             </div>
             <button class="btn hud-chat-btn" onclick="UI.toggleChat()" aria-label="Chat Mabar">
               💬 <span class="hud-chat-label">Chat Mabar</span>
+            </button>
+            <button id="btn-bgm-toggle" type="button" class="btn hud-chat-btn" onclick="AudioFX.toggleBgm()" aria-label="Musik Latar" title="Musik Latar">
+              🎵
             </button>
           </div>
 
@@ -1238,6 +1242,10 @@
 
       <div class="form-group">
         <label>Bantuan & Kontrol</label>
+        <label class="toggle-row">
+          <span>🎵 Musik Latar Permainan</span>
+          <input id="set-bgm" type="checkbox" checked onchange="AudioFX.setBgmEnabled(this.checked)" />
+        </label>
         <label class="toggle-row">
           <span>★ Rekomendasi Kartu Otomatis</span>
           <input id="set-show-hints" type="checkbox" checked onchange="UI.toggleSetting('gaple_show_hints', this.checked)" />
@@ -1506,6 +1514,27 @@
     const AudioFX = (() => {
       let ctx = null;
       let volume = 0.7;
+      let bgmEnabled = localStorage.getItem('gaple_bgm') !== 'false';
+      let bgmPlaying = false;
+      let bgmTimer = null;
+      let bgmStep = 0;
+      let bgmMasterGain = null;
+
+      // Progresi akor santai bergaya lounge kasino (Cmaj7 - Am7 - Dm7 - G7)
+      const CHORDS = [
+        [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [293.66, 349.23, 440.00, 523.25], // Dm7
+        [196.00, 246.94, 293.66, 349.23]  // G7
+      ];
+      const BASS = [130.81, 110.00, 146.83, 98.00];
+      // Melodi pentatonik lembut (C5, D5, E5, G5, A5, rest = 0)
+      const MELODY = [
+        523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 523.25,
+        440.00, 0, 523.25, 659.25, 523.25, 0, 392.00, 0,
+        587.33, 0, 659.25, 880.00, 783.99, 0, 659.25, 587.33,
+        493.88, 0, 587.33, 783.99, 659.25, 0, 523.25, 0
+      ];
 
       function ensureCtx() {
         if (!ctx) {
@@ -1513,14 +1542,150 @@
           if (AudioCtx) ctx = new AudioCtx();
         }
         if (ctx && ctx.state === 'suspended') ctx.resume();
+        if (ctx && !bgmMasterGain) {
+          bgmMasterGain = ctx.createGain();
+          bgmMasterGain.gain.value = bgmEnabled ? Math.max(0.02, volume * 0.14) : 0;
+          bgmMasterGain.connect(ctx.destination);
+        }
         return ctx;
       }
+
+      function updateBgmUi() {
+        const btn = document.getElementById('btn-bgm-toggle');
+        if (btn) {
+          btn.textContent = bgmEnabled ? '🎵' : '🔇';
+          btn.style.opacity = bgmEnabled ? '1' : '0.6';
+        }
+        const chk = document.getElementById('set-bgm');
+        if (chk) chk.checked = bgmEnabled;
+      }
+
+      function scheduleBgmStep() {
+        if (!bgmPlaying || !bgmEnabled) return;
+        const c = ensureCtx();
+        if (!c || c.state !== 'running') return;
+
+        const now = c.currentTime;
+        const stepDur = 0.34; // ~88 BPM eighth-note groove
+        const chordIdx = Math.floor((bgmStep % 32) / 8);
+        const subStep = bgmStep % 8;
+
+        // Mainkan pad akor hangat di awal tiap bar (ketukan ke-0) dan sentuhan lembut di ketukan ke-4
+        if (subStep === 0 || subStep === 4) {
+          const chord = CHORDS[chordIdx];
+          const dur = subStep === 0 ? stepDur * 4.2 : stepDur * 3.0;
+          const level = subStep === 0 ? 0.16 : 0.09;
+          chord.forEach((freq) => {
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(level, now + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+            osc.connect(g);
+            g.connect(bgmMasterGain);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+          });
+
+          if (subStep === 0) {
+            const bassOsc = c.createOscillator();
+            const bassG = c.createGain();
+            bassOsc.type = 'triangle';
+            bassOsc.frequency.setValueAtTime(BASS[chordIdx], now);
+            bassG.gain.setValueAtTime(0.0001, now);
+            bassG.gain.linearRampToValueAtTime(0.24, now + 0.03);
+            bassG.gain.exponentialRampToValueAtTime(0.001, now + stepDur * 3.8);
+            bassOsc.connect(bassG);
+            bassG.connect(bgmMasterGain);
+            bassOsc.start(now);
+            bassOsc.stop(now + stepDur * 3.9);
+          }
+        }
+
+        // Melodi petikan lembut
+        const melFreq = MELODY[bgmStep % MELODY.length];
+        if (melFreq > 0) {
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(melFreq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.14, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + stepDur * 1.6);
+          osc.connect(g);
+          g.connect(bgmMasterGain);
+          osc.start(now);
+          osc.stop(now + stepDur * 1.65);
+        }
+
+        bgmStep = (bgmStep + 1) % 32;
+      }
+
+      // Buka kunci audio otomatis pada sentuhan/klik pertama pemain saat di layar game
+      const unlockHandler = () => {
+        const gameScreen = document.getElementById('screen-game');
+        if (gameScreen && !gameScreen.classList.contains('hidden') && bgmEnabled && !bgmPlaying) {
+          AudioFX.startBgm();
+        } else if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+      };
+      window.addEventListener('pointerdown', unlockHandler, { passive: true });
+      window.addEventListener('keydown', unlockHandler, { passive: true });
 
       return {
         setVolume(val) {
           volume = Math.max(0, Math.min(1, Number(val)));
           const lbl = document.getElementById('set-vol-label');
           if (lbl) lbl.textContent = Math.round(volume * 100) + '%';
+          if (bgmMasterGain && ctx) {
+            bgmMasterGain.gain.setTargetAtTime(bgmEnabled ? volume * 0.14 : 0, ctx.currentTime, 0.05);
+          }
+        },
+        isBgmEnabled() {
+          return bgmEnabled;
+        },
+        setBgmEnabled(enabled) {
+          bgmEnabled = Boolean(enabled);
+          localStorage.setItem('gaple_bgm', String(bgmEnabled));
+          updateBgmUi();
+          if (!bgmEnabled) {
+            this.stopBgm();
+          } else {
+            const gameScreen = document.getElementById('screen-game');
+            if (gameScreen && !gameScreen.classList.contains('hidden')) {
+              this.startBgm();
+            }
+          }
+        },
+        toggleBgm() {
+          this.setBgmEnabled(!bgmEnabled);
+          UI.toast(bgmEnabled ? '🎵 Musik latar dinyalakan' : '🔇 Musik latar dimatikan');
+        },
+        startBgm() {
+          updateBgmUi();
+          if (!bgmEnabled || volume <= 0) return;
+          const c = ensureCtx();
+          if (!c) return;
+          if (bgmMasterGain) {
+            bgmMasterGain.gain.setTargetAtTime(volume * 0.14, c.currentTime, 0.08);
+          }
+          if (bgmPlaying) return;
+          bgmPlaying = true;
+          scheduleBgmStep();
+          bgmTimer = setInterval(scheduleBgmStep, 340);
+        },
+        stopBgm() {
+          bgmPlaying = false;
+          if (bgmTimer) {
+            clearInterval(bgmTimer);
+            bgmTimer = null;
+          }
+          if (bgmMasterGain && ctx) {
+            bgmMasterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05);
+          }
         },
         playClack() {
           if (volume <= 0) return;
@@ -2619,11 +2784,11 @@
 
         if (handGroup) {
           if (usePortraitTable) {
-            handGroup.position.set(0, 0.42, 3.68);
+            handGroup.position.set(0, 0.42, 3.22);
           } else if (cameraMode === 'TOP_DOWN') {
-            handGroup.position.set(0, 0.42, 3.85);
+            handGroup.position.set(0, 0.42, 3.45);
           } else {
-            handGroup.position.set(0, 0.38, 3.25);
+            handGroup.position.set(0, 0.38, isPortrait ? 2.95 : 3.12);
           }
         }
 
@@ -2953,7 +3118,7 @@
             const v = item.pos.clone().project(camera);
             const x = (v.x * 0.5 + 0.5) * window.innerWidth;
             const y = (-(v.y * 0.5) + 0.5) * window.innerHeight;
-            const minTop = item.posClass === 'seat-top' ? 96 : 92;
+            const minTop = item.posClass === 'seat-top' ? 124 : 96;
             wrap.style.left = `${Math.max(56, Math.min(window.innerWidth - 56, x))}px`;
             wrap.style.top = `${Math.max(minTop, Math.min(window.innerHeight - 140, y))}px`;
           }
@@ -4284,6 +4449,11 @@
           ['screen-home', 'screen-lobby', 'screen-game'].forEach((s) => {
             document.getElementById(s).classList.toggle('hidden', s !== id);
           });
+          if (id === 'screen-game') {
+            AudioFX.startBgm();
+          } else {
+            AudioFX.stopBgm();
+          }
         },
         openModal(id) {
           document.getElementById(id).classList.remove('hidden');
@@ -4326,8 +4496,10 @@
         },
         openSettings() {
           document.getElementById('set-username').value = FirebaseService.profile.name;
+          const bgmChk = document.getElementById('set-bgm');
           const hintChk = document.getElementById('set-show-hints');
           const vibChk = document.getElementById('set-vibrate');
+          if (bgmChk) bgmChk.checked = AudioFX.isBgmEnabled();
           if (hintChk) hintChk.checked = this.getSetting('gaple_show_hints', true);
           if (vibChk) vibChk.checked = this.getSetting('gaple_vibrate', true);
           this.openModal('modal-settings');
@@ -4429,6 +4601,12 @@
       if (!document.hidden) {
         GameController.refreshLayoutOnResize();
         Scene3D.markDirty();
+        const gameScreen = document.getElementById('screen-game');
+        if (gameScreen && !gameScreen.classList.contains('hidden')) {
+          AudioFX.startBgm();
+        }
+      } else {
+        AudioFX.stopBgm();
       }
     });
 
