@@ -790,31 +790,31 @@
         font-size: 15px !important;
       }
 
-      /* Posisi badge 3 lawan di mobile portrait: atas di bawah banner, kiri & kanan di sisi meja tanpa bertabrakan */
+      /* Posisi badge 3 lawan di mobile portrait: rapi di bawah turn-banner & di sisi luar tanpa menutupi rantai kartu */
       .seat-badge-3d {
-        font-size: 9.5px;
-        padding: 3px 8px;
-        max-width: 112px;
+        font-size: 9px;
+        padding: 3px 7px;
+        max-width: 98px;
         overflow: hidden;
         text-overflow: ellipsis;
-        line-height: 1.2;
+        line-height: 1.18;
       }
       .seat-action-sub {
-        font-size: 8.5px;
+        font-size: 8px;
         margin-top: 1px;
       }
       .seat-badge-3d.seat-top {
         left: 50% !important;
-        top: calc(env(safe-area-inset-top, 0px) + 76px) !important;
+        top: calc(env(safe-area-inset-top, 0px) + 108px) !important;
         transform: translateX(-50%) !important;
-        max-width: 44vw;
+        max-width: 46vw;
       }
       .seat-badge-3d.seat-top.active-turn {
         transform: translateX(-50%) scale(1.04) !important;
       }
       .seat-badge-3d.seat-left {
         left: 6px !important;
-        top: 43% !important;
+        top: 32% !important;
         transform: translateY(-50%) !important;
       }
       .seat-badge-3d.seat-left.active-turn {
@@ -823,7 +823,7 @@
       .seat-badge-3d.seat-right {
         left: auto !important;
         right: 6px !important;
-        top: 43% !important;
+        top: 32% !important;
         transform: translateY(-50%) !important;
       }
       .seat-badge-3d.seat-right.active-turn {
@@ -1682,7 +1682,8 @@
           if (anchorIdx === -1) anchorIdx = 0;
         }
 
-        const maxX = isPortrait ? 2.12 : 4.25;
+        const maxX = isPortrait ? 2.55 : 4.25;
+        const maxZ = isPortrait ? 2.10 : 2.35;
         const placed = new Array(rawNodes.length);
         const anchor = rawNodes[anchorIdx];
         const anchorExt = getOrientedExtents(anchor.tile.isDouble, 1);
@@ -1714,10 +1715,16 @@
             const nextStraightExt = getOrientedExtents(isDouble, dirX);
             const projectedX = curX + dirX * (prevExt.halfX + TILE_GAP + nextStraightExt.halfX);
             const hitSideWall = (dirX === 1 && projectedX > maxX) || (dirX === -1 && projectedX < -maxX);
+            const projectedZ = curZ + dirZ * (prevExt.halfZ + TILE_GAP + nextStraightExt.halfZ);
+            const hitVerticalWall = (dirZ === 1 && projectedZ > maxZ) || (dirZ === -1 && projectedZ < -maxZ);
 
             if (dirX !== 0 && hitSideWall && !isDouble && turnRemaining === 0) {
               // Cabang kanan berbelok ke bawah (+Z), cabang kiri berbelok ke atas (-Z)
-              const turnDirZ = initialDirX === 1 ? 1 : -1;
+              // Jika sudah mendekati batas atas/bawah meja, belok ke arah tengah agar tidak keluar meja
+              let turnDirZ = initialDirX === 1 ? 1 : -1;
+              if (turnDirZ === 1 && curZ + TILE_LENGTH > maxZ) turnDirZ = -1;
+              if (turnDirZ === -1 && curZ - TILE_LENGTH < -maxZ) turnDirZ = 1;
+
               const vertExt = getOrientedExtents(false, 0);
 
               // Ratakan tepi luar L-junction secara presisi tanpa celah & tanpa tumpang tindih
@@ -1726,7 +1733,7 @@
 
               dirX = 0;
               dirZ = turnDirZ;
-              turnRemaining = 1; // 1 kartu tambahan vertikal sebelum U-turn agar jarak antar baris lega
+              turnRemaining = 0; // 1 kartu penghubung vertikal agar jarak antar baris rapat & rapi
 
               placed[idx] = {
                 ...node,
@@ -1744,7 +1751,7 @@
 
             // Sedang bergerak vertikal di ujung meja
             if (dirZ !== 0) {
-              if (turnRemaining > 0) {
+              if (turnRemaining > 0 && !hitVerticalWall) {
                 turnRemaining--;
               } else if (!isDouble) {
                 // U-turn kembali masuk sejajar meja dengan arah berlawanan
@@ -1853,8 +1860,9 @@
         6: [[-0.13, -0.15], [0.13, -0.15], [-0.13, 0], [0.13, 0], [-0.13, 0.15], [0.13, 0.15]]
       };
 
-      let tileBodyGeo, pipGeo, dividerGeo, handHitboxGeo, ghostHitboxGeo, glowGeo, contactRimGeo;
+      let tileBodyGeo, facePlaneGeo, pipGeo, dividerGeo, handHitboxGeo, ghostHitboxGeo, glowGeo, contactRimGeo;
       let sharedMats = null;
+      const faceMatCache = new Map();
 
       function isMobileDevice() {
         return window.innerWidth <= 820 || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
@@ -1997,6 +2005,176 @@
         return map;
       }
 
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function getDominoFaceMaterial(left, right, cardState, faceDown) {
+        const key = faceDown ? 'BACK' : `${left}-${right}-${cardState}`;
+        if (faceMatCache.has(key)) return faceMatCache.get(key);
+
+        const W = 512, H = 1024;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        if (faceDown) {
+          // Belakang kartu mewah Royal Navy + Bingkai Emas
+          drawRoundedRectPath(ctx, 4, 4, W - 8, H - 8, 44);
+          const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+          bgGrad.addColorStop(0, '#0c2c66');
+          bgGrad.addColorStop(0.5, '#071d45');
+          bgGrad.addColorStop(1, '#04122e');
+          ctx.fillStyle = bgGrad;
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.72)';
+          ctx.lineWidth = 8;
+          drawRoundedRectPath(ctx, 22, 22, W - 44, H - 44, 30);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(248, 224, 142, 0.30)';
+          ctx.lineWidth = 3;
+          drawRoundedRectPath(ctx, 38, 38, W - 76, H - 76, 20);
+          ctx.stroke();
+
+          // Ornamen berlian emas di tengah belakang kartu
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          ctx.fillStyle = 'rgba(212, 175, 55, 0.25)';
+          ctx.strokeStyle = 'rgba(248, 224, 142, 0.75)';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(0, -110);
+          ctx.lineTo(75, 0);
+          ctx.lineTo(0, 110);
+          ctx.lineTo(-75, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8e08e';
+          ctx.beginPath();
+          ctx.arc(0, 0, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          const isUnplayable = cardState === 'UNPLAYABLE';
+          const isRecommended = cardState === 'RECOMMENDED';
+          const isPlayable = cardState === 'PLAYABLE';
+
+          drawRoundedRectPath(ctx, 2, 2, W - 4, H - 4, 44);
+          const ivoryGrad = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.5, H * 0.65);
+          if (isUnplayable) {
+            ivoryGrad.addColorStop(0, '#94a3b8');
+            ivoryGrad.addColorStop(1, '#64748b');
+          } else if (isRecommended) {
+            ivoryGrad.addColorStop(0, '#fffef7');
+            ivoryGrad.addColorStop(1, '#fef3c7');
+          } else if (isPlayable) {
+            ivoryGrad.addColorStop(0, '#ffffff');
+            ivoryGrad.addColorStop(1, '#ecfdf5');
+          } else {
+            ivoryGrad.addColorStop(0, '#fffef9');
+            ivoryGrad.addColorStop(0.7, '#faf5e8');
+            ivoryGrad.addColorStop(1, '#ede3cf');
+          }
+          ctx.fillStyle = ivoryGrad;
+          ctx.fill();
+
+          // Bingkai ukiran halus di tepi kartu
+          ctx.strokeStyle = isUnplayable ? 'rgba(30, 41, 59, 0.35)' : 'rgba(180, 145, 85, 0.34)';
+          ctx.lineWidth = 5;
+          drawRoundedRectPath(ctx, 18, 18, W - 36, H - 36, 30);
+          ctx.stroke();
+
+          // Garis pemisah tengah (engraved bar)
+          const divGrad = ctx.createLinearGradient(44, H / 2 - 7, 44, H / 2 + 7);
+          divGrad.addColorStop(0, isUnplayable ? '#1e293b' : '#0f172a');
+          divGrad.addColorStop(0.5, isUnplayable ? '#334155' : '#334155');
+          divGrad.addColorStop(1, isUnplayable ? '#0f172a' : '#020617');
+          ctx.fillStyle = divGrad;
+          drawRoundedRectPath(ctx, 44, H / 2 - 7, W - 88, 14, 7);
+          ctx.fill();
+
+          // Pin kuningan/emas di tengah garis pemisah (ikonik domino gaple premium)
+          const pinGrad = ctx.createRadialGradient(W / 2 - 4, H / 2 - 4, 2, W / 2, H / 2, 16);
+          pinGrad.addColorStop(0, isUnplayable ? '#cbd5e1' : '#fef08a');
+          pinGrad.addColorStop(0.6, isUnplayable ? '#64748b' : '#d4af37');
+          pinGrad.addColorStop(1, isUnplayable ? '#334155' : '#854d0e');
+          ctx.fillStyle = pinGrad;
+          ctx.beginPath();
+          ctx.arc(W / 2, H / 2, 15, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Gambar titik (pips) HD anti-alias dengan efek cekung & kilau halus
+          const drawPip = (nx, nz, halfOffsetY) => {
+            const cx = W / 2 + (nx / 0.48) * W;
+            const cy = halfOffsetY + (nz / 0.5) * (H / 2);
+            const r = 42;
+
+            // Bayangan cekungan luar
+            ctx.fillStyle = isUnplayable ? 'rgba(15, 23, 42, 0.35)' : 'rgba(120, 10, 28, 0.28)';
+            ctx.beginPath();
+            ctx.arc(cx, cy + 3, r + 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Isi pip utama
+            const pipGrad = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, r);
+            if (isUnplayable) {
+              pipGrad.addColorStop(0, '#991b1b');
+              pipGrad.addColorStop(1, '#450a0a');
+            } else {
+              pipGrad.addColorStop(0, '#ef4444');
+              pipGrad.addColorStop(0.55, '#dc143c');
+              pipGrad.addColorStop(1, '#88081e');
+            }
+            ctx.fillStyle = pipGrad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Kilau specular kecil agar terlihat seperti enamel 3D HD
+            ctx.fillStyle = isUnplayable ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.38)';
+            ctx.beginPath();
+            ctx.ellipse(cx - 12, cy - 13, 12, 7, -Math.PI / 4, 0, Math.PI * 2);
+            ctx.fill();
+          };
+
+          PIP_LAYOUTS[left].forEach(([px, pz]) => drawPip(px, pz, H * 0.25));
+          PIP_LAYOUTS[right].forEach(([px, pz]) => drawPip(px, pz, H * 0.75));
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        if (renderer) {
+          tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        }
+        tex.needsUpdate = true;
+
+        const mat = new THREE.MeshStandardMaterial({
+          map: tex,
+          transparent: true,
+          roughness: faceDown ? 0.32 : 0.18,
+          metalness: faceDown ? 0.12 : 0.03
+        });
+        faceMatCache.set(key, mat);
+        return mat;
+      }
+
       function createBeveledDominoGeometry() {
         const w = 0.48, h = 1.0, r = 0.048;
         const shape = new THREE.Shape();
@@ -2012,8 +2190,9 @@
 
         const geo = new THREE.ExtrudeGeometry(shape, {
           depth: 0.11,
+          curveSegments: 8,
           bevelEnabled: true,
-          bevelSegments: 2,
+          bevelSegments: 4,
           steps: 1,
           bevelSize: 0.025,
           bevelThickness: 0.025
@@ -2068,26 +2247,11 @@
           group.add(glowMesh);
         }
 
-        if (!faceDown) {
-          const divMat = isUnplayable ? mats.divDim : mats.divNormal;
-          const divMesh = new THREE.Mesh(dividerGeo, divMat);
-          divMesh.position.y = 0.082;
-          group.add(divMesh);
-
-          const pipMat = isUnplayable ? mats.pipDim : mats.pipNormal;
-
-          PIP_LAYOUTS[tile.left].forEach(([px, pz]) => {
-            const p = new THREE.Mesh(pipGeo, pipMat);
-            p.position.set(px, 0.081, -0.25 + pz);
-            group.add(p);
-          });
-
-          PIP_LAYOUTS[tile.right].forEach(([px, pz]) => {
-            const p = new THREE.Mesh(pipGeo, pipMat);
-            p.position.set(px, 0.081, 0.25 + pz);
-            group.add(p);
-          });
-        }
+        // Permukaan domino HD anti-alias (CanvasTexture 512x1024 + mipmap + anisotropy)
+        const faceMat = getDominoFaceMaterial(tile.left, tile.right, cardState, faceDown);
+        const faceMesh = new THREE.Mesh(facePlaneGeo, faceMat);
+        faceMesh.position.y = 0.0815;
+        group.add(faceMesh);
 
         // Elevasi halus kartu tangan
         if (selected) {
@@ -2167,12 +2331,15 @@
 
         try {
           renderer = new THREE.WebGLRenderer({
-            antialias: !isMobile,
+            antialias: true,
             powerPreference: 'high-performance',
             stencil: false
           });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
           renderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.outputEncoding = THREE.sRGBEncoding;
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.06;
           // ShadowMap dinonaktifkan total agar tidak pernah memunculkan bayangan hitam di atas kartu baru
           renderer.shadowMap.enabled = false;
           container.appendChild(renderer.domElement);
@@ -2249,7 +2416,9 @@
         });
 
         tileBodyGeo = createBeveledDominoGeometry();
-        pipGeo = new THREE.SphereGeometry(0.042, isMobile ? 8 : 12, isMobile ? 6 : 8, 0, Math.PI * 2, 0, Math.PI / 2);
+        facePlaneGeo = new THREE.PlaneGeometry(0.474, 0.994);
+        facePlaneGeo.rotateX(-Math.PI / 2);
+        pipGeo = new THREE.SphereGeometry(0.042, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
         dividerGeo = new THREE.BoxGeometry(0.4, 0.008, 0.02);
         handHitboxGeo = new THREE.BoxGeometry(0.72, 0.55, 1.44);
         ghostHitboxGeo = new THREE.BoxGeometry(0.88, 0.55, 1.48);
@@ -2369,16 +2538,28 @@
         ghostMeshes = [];
 
         const isPortrait = isPortraitViewport();
-        const tileScale = isPortrait ? 0.90 : 0.96;
+        const defaultBoardScale = isPortrait ? 0.88 : 0.95;
+        const visHalfW = getVisibleTableHalfWidth();
 
-        // 1. Kartu di Meja (tersusun rapat ujung-ke-ujung tanpa bayangan hitam di atas kartu)
+        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        const expandBounds = (wx, wz, rotY) => {
+          const isHoriz = Math.abs(Math.sin(rotY)) > 0.5;
+          const hx = isHoriz ? 0.525 : 0.265;
+          const hz = isHoriz ? 0.265 : 0.525;
+          if (wx - hx < minX) minX = wx - hx;
+          if (wx + hx > maxX) maxX = wx + hx;
+          if (wz - hz < minZ) minZ = wz - hz;
+          if (wz + hz > maxZ) maxZ = wz + hz;
+        };
+
+        // 1. Kartu di Meja (tersusun rapat ujung-ke-ujung dalam koordinat lokal tak terskala agar 0 celah)
         view.board.forEach((node) => {
           const { group } = buildDominoMesh(node.tile, {
             cardState: 'BOARD',
             addContactRim: true
           });
-          group.scale.setScalar(tileScale);
           group.rotation.set(0, node.rotationY, 0);
+          expandBounds(node.worldX, node.worldZ, node.rotationY);
 
           if (node.tile.id === view.lastPlayedTileId) {
             group.position.set(node.worldX, 0.22, node.worldZ);
@@ -2415,9 +2596,9 @@
                   tileId: previewTile.id,
                   end: 'RIGHT'
                 });
-                group.scale.setScalar(tileScale);
                 group.position.set(gp.worldX, 0.01, gp.worldZ);
                 group.rotation.set(0, gp.rotationY, 0);
+                expandBounds(gp.worldX, gp.worldZ, gp.rotationY);
                 endMarkersGroup.add(group);
                 interactiveObjects.push(hitMesh);
                 ghostMeshes.push(materials);
@@ -2437,9 +2618,9 @@
                     tileId: previewTile.id,
                     end: 'LEFT'
                   });
-                  group.scale.setScalar(tileScale);
                   group.position.set(gp.worldX, 0.01, gp.worldZ);
                   group.rotation.set(0, gp.rotationY, 0);
+                  expandBounds(gp.worldX, gp.worldZ, gp.rotationY);
                   endMarkersGroup.add(group);
                   interactiveObjects.push(hitMesh);
                   ghostMeshes.push(materials);
@@ -2460,9 +2641,9 @@
                     tileId: previewTile.id,
                     end: 'RIGHT'
                   });
-                  group.scale.setScalar(tileScale);
                   group.position.set(gp.worldX, 0.01, gp.worldZ);
                   group.rotation.set(0, gp.rotationY, 0);
+                  expandBounds(gp.worldX, gp.worldZ, gp.rotationY);
                   endMarkersGroup.add(group);
                   interactiveObjects.push(hitMesh);
                   ghostMeshes.push(materials);
@@ -2472,9 +2653,30 @@
           }
         }
 
+        // Auto-fit & center boardGroup + endMarkersGroup agar rantai kartu selalu berada di dalam meja kayu
+        const safeHalfW = isPortrait ? Math.min(2.70, Math.max(1.85, visHalfW - 0.62)) : 4.55;
+        const safeHalfZ = isPortrait ? 1.92 : 2.25;
+        const safeCenterZ = isPortrait ? -0.26 : -0.15;
+
+        if (minX < Infinity) {
+          const chainW = Math.max(0.5, maxX - minX);
+          const chainZ = Math.max(0.5, maxZ - minZ);
+          const fitScale = Math.max(0.48, Math.min(defaultBoardScale, (safeHalfW * 2) / chainW, (safeHalfZ * 2) / chainZ));
+          const cx = (minX + maxX) * 0.5;
+          const cz = (minZ + maxZ) * 0.5;
+          boardGroup.scale.setScalar(fitScale);
+          boardGroup.position.set(-cx * fitScale, 0.08, safeCenterZ - cz * fitScale);
+          endMarkersGroup.scale.setScalar(fitScale);
+          endMarkersGroup.position.copy(boardGroup.position);
+        } else {
+          boardGroup.scale.setScalar(defaultBoardScale);
+          boardGroup.position.set(0, 0.08, safeCenterZ);
+          endMarkersGroup.scale.setScalar(defaultBoardScale);
+          endMarkersGroup.position.copy(boardGroup.position);
+        }
+
         // 3. Kartu Tangan Pemain Utama (jarak rapat & selalu muat di lebar layar HP)
         const myHand = view.myHand;
-        const visHalfW = getVisibleTableHalfWidth();
         const maxPortraitHandSpan = Math.max(2.6, (visHalfW * 2) - 0.85);
         const portraitStep = myHand.length > 1
           ? Math.min(0.55, maxPortraitHandSpan / (myHand.length - 1))
@@ -2505,15 +2707,15 @@
           if (isMyTurn) interactiveObjects.push(hitMesh);
         });
 
-        // 4. Kartu Tertutup 3 Lawan (terkalibrasi terhadap frustum kamera agar tidak terpotong di HP)
-        const sideX = isPortrait ? Math.min(3.45, Math.max(2.35, visHalfW * 0.85)) : 5.25;
-        const topZ = cameraMode === 'TOP_DOWN' ? -2.92 : (isPortrait ? -2.65 : -3.05);
-        const sideStepZ = isPortrait ? 0.31 : 0.35;
-        const topStepX = isPortrait ? 0.33 : 0.37;
+        // 4. Kartu Tertutup 3 Lawan (terkalibrasi rapi di tepi meja agar tidak bertabrakan dengan rantai kartu)
+        const sideX = isPortrait ? Math.min(3.60, Math.max(2.90, visHalfW * 0.88)) : 5.25;
+        const topZ = cameraMode === 'TOP_DOWN' ? -3.05 : (isPortrait ? -2.95 : -3.10);
+        const sideStepZ = isPortrait ? 0.25 : 0.35;
+        const topStepX = isPortrait ? 0.27 : 0.37;
         const relSeats = [
-          { seatIdx: (view.mySeat + 1) % 4, anchor: [-sideX, 0.08, 0], rotY: Math.PI / 2, step: [0, 0, sideStepZ] },
+          { seatIdx: (view.mySeat + 1) % 4, anchor: [-sideX, 0.08, -0.15], rotY: Math.PI / 2, step: [0, 0, sideStepZ] },
           { seatIdx: (view.mySeat + 2) % 4, anchor: [0, 0.08, topZ], rotY: 0, step: [topStepX, 0, 0] },
-          { seatIdx: (view.mySeat + 3) % 4, anchor: [sideX, 0.08, 0], rotY: -Math.PI / 2, step: [0, 0, sideStepZ] }
+          { seatIdx: (view.mySeat + 3) % 4, anchor: [sideX, 0.08, -0.15], rotY: -Math.PI / 2, step: [0, 0, sideStepZ] }
         ];
 
         relSeats.forEach(cfg => {
@@ -2523,7 +2725,7 @@
           for (let i = 0; i < count; i++) {
             const f = offsetStart + i;
             const { group } = buildDominoMesh({ left: 0, right: 0 }, { faceDown: true });
-            group.scale.setScalar(isPortrait ? 0.46 : 0.55);
+            group.scale.setScalar(isPortrait ? 0.40 : 0.55);
             group.rotation.set(0, cfg.rotY, 0);
             group.position.set(
               cfg.anchor[0] + f * cfg.step[0],
