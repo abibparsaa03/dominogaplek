@@ -1507,9 +1507,9 @@
        2. PURE GAPLE GAME ENGINE (DECK, VALIDATOR, SNAKE LAYOUT, SCORING)
        ========================================================================= */
     const GapleEngine = (() => {
-      // Ukuran presisi menyesuaikan dimensi fisik domino hasil bevel (0.53 x 1.05) agar menyatu rapat tanpa celah renggang
-      const TILE_LENGTH = 1.046;
-      const TILE_WIDTH = 0.526;
+      // Ukuran presisi menyesuaikan dimensi fisik domino hasil bevel (0.53 x 1.05) + celah hairline 0.006 agar rapi & tidak saling himpit
+      const TILE_LENGTH = 1.056;
+      const TILE_WIDTH = 0.536;
       const TILE_GAP = 0.0;
 
       function createDeck() {
@@ -1682,8 +1682,7 @@
           if (anchorIdx === -1) anchorIdx = 0;
         }
 
-        const maxX = isPortrait ? 2.55 : 4.25;
-        const maxZ = isPortrait ? 2.10 : 2.35;
+        const maxX = isPortrait ? 2.95 : 4.25;
         const placed = new Array(rawNodes.length);
         const anchor = rawNodes[anchorIdx];
         const anchorExt = getOrientedExtents(anchor.tile.isDouble, 1);
@@ -1711,20 +1710,14 @@
             const node = rawNodes[idx];
             const isDouble = node.tile.isDouble;
 
-            // Cek apakah perlu berbelok 90° sebelum melewati batas meja
+            // Cek apakah perlu berbelok 90° sebelum melewati batas samping meja
             const nextStraightExt = getOrientedExtents(isDouble, dirX);
             const projectedX = curX + dirX * (prevExt.halfX + TILE_GAP + nextStraightExt.halfX);
             const hitSideWall = (dirX === 1 && projectedX > maxX) || (dirX === -1 && projectedX < -maxX);
-            const projectedZ = curZ + dirZ * (prevExt.halfZ + TILE_GAP + nextStraightExt.halfZ);
-            const hitVerticalWall = (dirZ === 1 && projectedZ > maxZ) || (dirZ === -1 && projectedZ < -maxZ);
 
             if (dirX !== 0 && hitSideWall && !isDouble && turnRemaining === 0) {
-              // Cabang kanan berbelok ke bawah (+Z), cabang kiri berbelok ke atas (-Z)
-              // Jika sudah mendekati batas atas/bawah meja, belok ke arah tengah agar tidak keluar meja
-              let turnDirZ = initialDirX === 1 ? 1 : -1;
-              if (turnDirZ === 1 && curZ + TILE_LENGTH > maxZ) turnDirZ = -1;
-              if (turnDirZ === -1 && curZ - TILE_LENGTH < -maxZ) turnDirZ = 1;
-
+              // Cabang kanan selalu berbelok ke bawah (+Z), cabang kiri selalu berbelok ke atas (-Z) agar tidak pernah bertabrakan
+              const turnDirZ = initialDirX === 1 ? 1 : -1;
               const vertExt = getOrientedExtents(false, 0);
 
               // Ratakan tepi luar L-junction secara presisi tanpa celah & tanpa tumpang tindih
@@ -1733,7 +1726,7 @@
 
               dirX = 0;
               dirZ = turnDirZ;
-              turnRemaining = 0; // 1 kartu penghubung vertikal agar jarak antar baris rapat & rapi
+              turnRemaining = 0; // 1 kartu penghubung vertikal agar baris tetap kompak & rapi
 
               placed[idx] = {
                 ...node,
@@ -1749,12 +1742,11 @@
               continue;
             }
 
-            // Sedang bergerak vertikal di ujung meja
+            // Sedang bergerak vertikal di ujung meja -> langsung U-turn masuk sejajar meja
             if (dirZ !== 0) {
-              if (turnRemaining > 0 && !hitVerticalWall) {
+              if (turnRemaining > 0) {
                 turnRemaining--;
               } else if (!isDouble) {
-                // U-turn kembali masuk sejajar meja dengan arah berlawanan
                 const reverseDirX = curX >= 0 ? -1 : 1;
                 const horizExt = getOrientedExtents(false, reverseDirX);
 
