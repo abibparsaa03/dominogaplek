@@ -2126,9 +2126,9 @@
         if (sharedMats) return sharedMats;
         sharedMats = {
           boardBody: new THREE.MeshStandardMaterial({
-            color: 0xfffef9,
-            roughness: 0.24,
-            metalness: 0.02
+            color: 0xffffff,
+            roughness: 0.26,
+            metalness: 0.03
           }),
           faceDownBody: new THREE.MeshStandardMaterial({
             color: 0xf8fafc,
@@ -2138,61 +2138,63 @@
           recBody: new THREE.MeshStandardMaterial({
             color: 0xfffbeb,
             emissive: 0xd97706,
-            emissiveIntensity: 0.14,
+            emissiveIntensity: 0.12,
             roughness: 0.22,
             metalness: 0.02
           }),
           playBody: new THREE.MeshStandardMaterial({
             color: 0xffffff,
             emissive: 0x059669,
-            emissiveIntensity: 0.10,
+            emissiveIntensity: 0.08,
             roughness: 0.22,
             metalness: 0.02
           }),
           unplayBody: new THREE.MeshStandardMaterial({
-            color: 0x64748b,
-            roughness: 0.55,
+            color: 0x94a3b8,
+            roughness: 0.52,
             metalness: 0.02
           }),
           divNormal: new THREE.MeshStandardMaterial({
             color: 0x0f172a,
-            roughness: 0.35,
-            metalness: 0.2
+            roughness: 0.32,
+            metalness: 0.18
           }),
           divDim: new THREE.MeshStandardMaterial({
-            color: 0x1e293b,
+            color: 0x334155,
             roughness: 0.45,
             metalness: 0.1
           }),
           pipNormal: new THREE.MeshStandardMaterial({
-            color: 0xdc143c,
-            roughness: 0.2,
-            metalness: 0.05
+            color: 0xe11d48,
+            emissive: 0x4c0519,
+            emissiveIntensity: 0.22,
+            roughness: 0.22,
+            metalness: 0.04
           }),
           pipDim: new THREE.MeshStandardMaterial({
-            color: 0x883945,
-            roughness: 0.4,
+            color: 0x881337,
+            roughness: 0.42,
             metalness: 0.02
           }),
           glowSelected: new THREE.MeshBasicMaterial({
             color: 0xf5d061,
             transparent: true,
-            opacity: 0.52
+            opacity: 0.55
           }),
           glowRec: new THREE.MeshBasicMaterial({
             color: 0xfacc15,
             transparent: true,
-            opacity: 0.34
+            opacity: 0.36
           }),
           glowPlay: new THREE.MeshBasicMaterial({
             color: 0x10b981,
             transparent: true,
-            opacity: 0.24
+            opacity: 0.26
           }),
           contactRim: new THREE.MeshBasicMaterial({
-            color: 0x3b1806,
+            color: 0x041a14,
             transparent: true,
-            opacity: 0.14
+            opacity: 0.34
           }),
           invisibleHit: new THREE.MeshBasicMaterial({
             visible: false
@@ -2210,10 +2212,10 @@
         const ctx = canvas.getContext('2d');
 
         const half = texSize / 2;
-        const rad = ctx.createRadialGradient(half, half * 0.92, texSize * 0.06, half, half, texSize * 0.72);
-        rad.addColorStop(0, '#136b57');
-        rad.addColorStop(0.52, '#0b4c3e');
-        rad.addColorStop(1, '#062c24');
+        const rad = ctx.createRadialGradient(half, half * 0.90, texSize * 0.06, half, half, texSize * 0.74);
+        rad.addColorStop(0, '#18856d');
+        rad.addColorStop(0.52, '#0e5c4b');
+        rad.addColorStop(1, '#08372c');
         ctx.fillStyle = rad;
         ctx.fillRect(0, 0, texSize, texSize);
 
@@ -2265,6 +2267,7 @@
         }
         const feltMesh = new THREE.Mesh(feltGeo, feltMat);
         feltMesh.position.y = -0.16;
+        feltMesh.receiveShadow = true;
         grp.add(feltMesh);
 
         // Bingkai kayu walnut luar (outer rail) dengan lubang tengah rounded
@@ -2514,9 +2517,9 @@
         else if (isPlayable) bodyMat = mats.playBody;
         else if (isUnplayable) bodyMat = mats.unplayBody;
 
-        // Tidak memakai castShadow / receiveShadow agar TIDAK ada bayangan hitam di atas kartu baru maupun kartu tetangga
+        // Hanya castShadow ke meja felt (receiveShadow = false agar kartu tetangga tidak pernah tertutup bayangan gelap)
         const bodyMesh = new THREE.Mesh(tileBodyGeo, bodyMat);
-        bodyMesh.castShadow = false;
+        bodyMesh.castShadow = true;
         bodyMesh.receiveShadow = false;
         if (userData && !addTouchHitbox) bodyMesh.userData = userData;
         group.add(bodyMesh);
@@ -2536,11 +2539,33 @@
           group.add(glowMesh);
         }
 
-        // Permukaan domino HD anti-alias (CanvasTexture 512x1024 + mipmap + anisotropy)
-        const faceMat = getDominoFaceMaterial(tile.left, tile.right, cardState, faceDown);
-        const faceMesh = new THREE.Mesh(facePlaneGeo, faceMat);
-        faceMesh.position.y = 0.0815;
-        group.add(faceMesh);
+        if (faceDown) {
+          // Bagian belakang kartu tertutup tetap memakai tekstur kasino emerald-teal berbingkai emas
+          const faceMat = getDominoFaceMaterial(tile.left, tile.right, cardState, true);
+          const faceMesh = new THREE.Mesh(facePlaneGeo, faceMat);
+          faceMesh.position.y = 0.0815;
+          group.add(faceMesh);
+        } else {
+          // Garis pemisah 3D hitam tegas di tengah kartu (HD & tajam di semua jarak kamera)
+          const divMat = isUnplayable ? mats.divDim : mats.divNormal;
+          const divMesh = new THREE.Mesh(dividerGeo, divMat);
+          divMesh.position.set(0, 0.082, 0);
+          group.add(divMesh);
+
+          // Pip merah crimson 3D timbul (SphereGeometry) agar selalu tajam, berdimensi, & tidak pernah burem di mobile
+          const pipMat = isUnplayable ? mats.pipDim : mats.pipNormal;
+          const addPips = (val, zCenter) => {
+            const coords = PIP_LAYOUTS[val] || [];
+            for (let i = 0; i < coords.length; i++) {
+              const pip = new THREE.Mesh(pipGeo, pipMat);
+              pip.scale.set(1, 0.48, 1);
+              pip.position.set(coords[i][0], 0.0805, zCenter + coords[i][1]);
+              group.add(pip);
+            }
+          };
+          addPips(tile.left, -0.24);
+          addPips(tile.right, 0.24);
+        }
 
         // Elevasi halus kartu tangan
         if (selected) {
@@ -2640,9 +2665,10 @@
           renderer.setSize(window.innerWidth, window.innerHeight);
           renderer.outputEncoding = THREE.sRGBEncoding;
           renderer.toneMapping = THREE.ACESFilmicToneMapping;
-          renderer.toneMappingExposure = 1.06;
-          // ShadowMap dinonaktifkan total agar tidak pernah memunculkan bayangan hitam di atas kartu baru
-          renderer.shadowMap.enabled = false;
+          renderer.toneMappingExposure = 1.08;
+          // Aktifkan bayangan HD lembut di atas meja felt (tanpa shadow acne pada kartu)
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
           container.appendChild(renderer.domElement);
         } catch (e) {
           webglAvailable = false;
@@ -2651,22 +2677,32 @@
         }
 
         scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x041511);
+        scene.background = new THREE.Color(0x061d17);
 
         camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
         raycaster = new THREE.Raycaster();
         pointer = new THREE.Vector2();
 
-        // Pencahayaan hangat merata dari atas tanpa bayangan hitam keras
-        const hemiLight = new THREE.HemisphereLight(0xfffdf6, 0x0a382c, 1.0);
+        // Pencahayaan cerah merata dengan bayangan HD lembut di atas meja felt
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x0e4a3b, 1.05);
         scene.add(hemiLight);
 
-        const dirLight = new THREE.DirectionalLight(0xfff8eb, 0.72);
-        dirLight.position.set(2.0, 13.0, 3.2);
-        dirLight.castShadow = false;
+        const dirLight = new THREE.DirectionalLight(0xfffaf0, 0.82);
+        dirLight.position.set(3.2, 11.5, 4.0);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = isMobile ? 1024 : 2048;
+        dirLight.shadow.mapSize.height = isMobile ? 1024 : 2048;
+        dirLight.shadow.camera.near = 2;
+        dirLight.shadow.camera.far = 26;
+        dirLight.shadow.camera.left = -7;
+        dirLight.shadow.camera.right = 7;
+        dirLight.shadow.camera.top = 7;
+        dirLight.shadow.camera.bottom = -7;
+        dirLight.shadow.bias = -0.0005;
+        dirLight.shadow.normalBias = 0.02;
         scene.add(dirLight);
 
-        const warmFill = new THREE.PointLight(0xffe1a8, 0.28);
+        const warmFill = new THREE.PointLight(0xffe8b8, 0.28);
         warmFill.position.set(-4.0, 7.5, -2.8);
         scene.add(warmFill);
 
@@ -2700,12 +2736,12 @@
         facePlaneGeo.rotateX(-Math.PI / 2);
         ghostSlotGeo = new THREE.PlaneGeometry(0.50, 1.02);
         ghostSlotGeo.rotateX(-Math.PI / 2);
-        pipGeo = new THREE.SphereGeometry(0.042, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2);
-        dividerGeo = new THREE.BoxGeometry(0.4, 0.008, 0.02);
+        pipGeo = new THREE.SphereGeometry(0.046, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+        dividerGeo = new THREE.BoxGeometry(0.39, 0.012, 0.024);
         handHitboxGeo = new THREE.BoxGeometry(0.72, 0.55, 1.44);
         ghostHitboxGeo = new THREE.BoxGeometry(0.88, 0.55, 1.48);
         glowGeo = new THREE.BoxGeometry(0.55, 0.036, 1.07);
-        contactRimGeo = new THREE.BoxGeometry(0.545, 0.006, 1.065);
+        contactRimGeo = new THREE.BoxGeometry(0.54, 0.008, 1.06);
         ensureSharedMaterials();
 
         boardGroup = new THREE.Group();
