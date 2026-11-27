@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>GAPLE 3D ONLINE — Multiplayer Firebase Arena</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -30,11 +30,15 @@
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
+      min-height: -webkit-fill-available;
       overflow: hidden;
       background: var(--royal-950);
       color: #ffffff;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
     }
 
     .hidden { display: none !important; }
@@ -94,7 +98,10 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow-y: auto;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     #screen-home {
@@ -494,7 +501,7 @@
       position: fixed;
       inset: 0;
       z-index: 2;
-      background: radial-gradient(circle at center, #1b65d1, #0a2b63);
+      background: radial-gradient(circle at center, #6e3f1d, #2d1608);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -574,10 +581,295 @@
       text-align: center;
     }
 
-    @media (max-width: 600px) {
-      .scoreboard-card { padding: 6px 8px; }
-      .score-cell { padding: 3px 4px; font-size: 11px; }
-      .chat-box { width: 225px; }
+    /* ================= MOBILE & HUD POLISH ================= */
+    html, body, #canvas-container {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    #hud-layer {
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    }
+
+    .hud-top-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: flex-start !important;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .hud-corner-btn {
+      pointer-events: auto !important;
+      flex-shrink: 0;
+      width: 40px !important;
+      height: 40px !important;
+      min-width: 40px !important;
+      min-height: 40px !important;
+      border-radius: 12px !important;
+      font-size: 16px !important;
+      padding: 0 !important;
+      z-index: 35;
+      position: relative;
+      touch-action: manipulation;
+    }
+
+    .scoreboard-card {
+      flex: 1;
+      min-width: 0;
+      margin: 0 auto;
+      padding: 5px 10px !important;
+      border-radius: 13px !important;
+      max-width: min(460px, calc(100vw - 104px)) !important;
+      background: rgba(4, 20, 46, 0.82) !important;
+    }
+
+    .scoreboard-meta {
+      font-size: 9.5px !important;
+      margin-bottom: 3px !important;
+      letter-spacing: 0.03em;
+    }
+
+    .scoreboard-grid {
+      gap: 4px !important;
+    }
+
+    .score-cell {
+      padding: 2px 4px !important;
+      border-radius: 7px !important;
+    }
+    .score-cell .sc-name {
+      font-size: 9.5px;
+      line-height: 1.15;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .score-cell .sc-val {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .turn-banner {
+      padding: 4px 14px !important;
+      font-size: 11.5px !important;
+      pointer-events: none;
+    }
+
+    /* Quick-Play Action Bar di atas kartu tangan untuk kontrol instan di HP & Desktop */
+    .quick-action-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 auto 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(4, 20, 46, 0.86);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      max-width: min(94vw, 460px);
+    }
+
+    .quick-action-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-300);
+      white-space: nowrap;
+    }
+
+    .quick-action-btn {
+      padding: 6px 13px !important;
+      font-size: 11.5px !important;
+      border-radius: 999px !important;
+      min-height: 30px;
+      touch-action: manipulation;
+    }
+
+    .hud-bottom-wrap {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .hand-tile-2d.playable {
+      background: #ffffff;
+      border-color: #10b981;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+      transform: translateY(-4px);
+    }
+
+    .hand-tile-2d.recommended {
+      background: #fffbeb;
+      border-color: #facc15;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.85);
+      transform: translateY(-10px);
+    }
+
+    .hand-tile-2d.dimmed {
+      background: #475569;
+      border-color: #334155;
+      color: #94a3b8;
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(4, 20, 46, 0.65);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold-500);
+      cursor: pointer;
+    }
+
+    /* Responsivitas tombol instan tanpa delay sentuhan */
+    .btn, button, input, select, label {
+      touch-action: manipulation;
+    }
+    .btn.is-busy {
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    /* Toast diposisikan rapi di bawah turn banner agar tidak menutupi kartu */
+    #toast-banner {
+      top: calc(env(safe-area-inset-top, 0px) + 82px);
+      pointer-events: none;
+      font-size: 12px;
+      padding: 6px 14px;
+    }
+
+    @media (max-width: 768px) {
+      #hud-layer {
+        padding: max(6px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom)) 6px;
+      }
+      .scoreboard-card {
+        padding: 4px 7px !important;
+        border-radius: 10px !important;
+        max-width: calc(100vw - 92px) !important;
+      }
+      .scoreboard-meta { font-size: 8.5px !important; margin-bottom: 2px !important; }
+      .score-cell { padding: 2px 3px !important; }
+      .score-cell .sc-name { font-size: 8.5px; }
+      .score-cell .sc-val { font-size: 11.5px; }
+      .chat-box { width: min(240px, 74vw); }
+      .turn-banner { font-size: 10.5px !important; padding: 3px 11px !important; }
+      .hud-corner-btn {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        min-height: 36px !important;
+        font-size: 15px !important;
+      }
+
+      /* Posisi badge 3 lawan di mobile portrait: atas di bawah banner, kiri & kanan di sisi meja tanpa bertabrakan */
+      .seat-badge-3d {
+        font-size: 9.5px;
+        padding: 3px 8px;
+        max-width: 112px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+      }
+      .seat-action-sub {
+        font-size: 8.5px;
+        margin-top: 1px;
+      }
+      .seat-badge-3d.seat-top {
+        left: 50% !important;
+        top: calc(env(safe-area-inset-top, 0px) + 76px) !important;
+        transform: translateX(-50%) !important;
+        max-width: 44vw;
+      }
+      .seat-badge-3d.seat-top.active-turn {
+        transform: translateX(-50%) scale(1.04) !important;
+      }
+      .seat-badge-3d.seat-left {
+        left: 6px !important;
+        top: 43% !important;
+        transform: translateY(-50%) !important;
+      }
+      .seat-badge-3d.seat-left.active-turn {
+        transform: translateY(-50%) scale(1.04) !important;
+      }
+      .seat-badge-3d.seat-right {
+        left: auto !important;
+        right: 6px !important;
+        top: 43% !important;
+        transform: translateY(-50%) !important;
+      }
+      .seat-badge-3d.seat-right.active-turn {
+        transform: translateY(-50%) scale(1.04) !important;
+      }
+
+      .quick-action-bar {
+        padding: 4px 8px;
+        gap: 6px;
+        margin-bottom: 4px;
+      }
+      .quick-action-label { font-size: 10px; }
+      .quick-action-btn {
+        padding: 5px 10px !important;
+        font-size: 10.5px !important;
+        min-height: 28px;
+      }
+    }
+
+    /* Dukungan layar HP mode Landscape (mendatar) agar HUD kompak dan tidak menutupi kartu */
+    @media (max-height: 500px) and (orientation: landscape) {
+      #hud-layer { padding: 4px 8px; }
+      .hud-top-stack { gap: 3px; }
+      .scoreboard-card {
+        padding: 2px 8px !important;
+        max-width: min(400px, calc(100vw - 96px)) !important;
+      }
+      .scoreboard-meta { font-size: 8px !important; margin-bottom: 1px !important; }
+      .score-cell { padding: 1px 3px !important; }
+      .score-cell .sc-name { font-size: 8px; }
+      .score-cell .sc-val { font-size: 10.5px; }
+      .turn-banner { font-size: 10px !important; padding: 2px 10px !important; }
+      .hud-corner-btn {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        min-height: 34px !important;
+      }
+      .seat-badge-3d {
+        font-size: 9.5px;
+        padding: 3px 8px;
+      }
+      .quick-action-bar {
+        padding: 3px 8px;
+        margin-bottom: 3px;
+      }
     }
   </style>
 </head>
@@ -703,55 +995,50 @@
 
     <!-- HUD OVERLAY -->
     <div id="hud-layer">
-      <div class="hud-top">
-        <button class="btn glass-panel" style="padding:10px 12px;" onclick="GameController.leaveRoom()" title="Keluar Meja">
-          🚪
-        </button>
+      <div class="hud-top-stack">
+        <div class="hud-top">
+          <button id="btn-hud-exit" type="button" class="btn glass-panel hud-corner-btn" onclick="UI.confirmLeaveTable()" aria-label="Keluar Meja" title="Keluar Meja">
+            🚪
+          </button>
 
-        <div class="scoreboard-card glass-panel">
-          <div class="scoreboard-meta">
-            <span id="hud-round">RONDE 1</span>
-            <span id="hud-target">TARGET 100 POIN</span>
-            <span id="hud-room-tag">ROOM ------</span>
+          <div class="scoreboard-card glass-panel">
+            <div class="scoreboard-meta">
+              <span id="hud-round">RONDE 1</span>
+              <span id="hud-target">TARGET 100 POIN</span>
+              <span id="hud-room-tag">ROOM ------</span>
+            </div>
+            <div id="hud-scores" class="scoreboard-grid"></div>
           </div>
-          <div id="hud-scores" class="scoreboard-grid"></div>
+
+          <button id="btn-hud-settings" type="button" class="btn glass-panel hud-corner-btn" onclick="UI.openSettings()" aria-label="Pengaturan" title="Pengaturan">
+            ⚙️
+          </button>
         </div>
 
-        <button class="btn glass-panel" style="padding:10px 12px;" onclick="UI.openSettings()" title="Pengaturan">
-          ⚙️
-        </button>
-      </div>
-
-      <div class="hud-center">
         <div id="hud-turn-banner" class="turn-banner glass-panel">Menunggu sinkronisasi...</div>
-
-        <div id="hud-end-choices" class="end-choice-bar glass-panel hidden">
-          <button id="btn-play-left" class="btn btn-gold" style="padding:10px 16px; font-size:13px;" onclick="GameController.playSelectedToEnd('LEFT')">
-            ← Ujung Kiri
-          </button>
-          <button id="btn-play-right" class="btn btn-gold" style="padding:10px 16px; font-size:13px;" onclick="GameController.playSelectedToEnd('RIGHT')">
-            Ujung Kanan →
-          </button>
-        </div>
       </div>
 
-      <div class="hud-bottom">
-        <div style="pointer-events:auto;">
-          <div id="hud-chat-box" class="chat-box glass-panel hidden">
-            <div id="hud-chat-log" class="chat-log"></div>
-            <form onsubmit="GameController.sendChat(event)" style="display:flex; gap:6px;">
-              <input id="hud-chat-input" class="input-field" style="padding:6px 10px; font-size:12px;" maxlength="120" placeholder="Kirim pesan mabar..." />
-              <button type="submit" class="btn btn-gold" style="padding:6px 12px; font-size:12px;">Kirim</button>
-            </form>
+      <div class="hud-bottom-wrap">
+        <div id="hud-quick-bar" class="quick-action-bar hidden"></div>
+
+        <div class="hud-bottom">
+          <div style="pointer-events:auto;">
+            <div id="hud-chat-box" class="chat-box glass-panel hidden">
+              <div id="hud-chat-log" class="chat-log"></div>
+              <form onsubmit="GameController.sendChat(event)" style="display:flex; gap:6px;">
+                <input id="hud-chat-input" class="input-field" style="padding:6px 10px; font-size:12px;" maxlength="120" placeholder="Kirim pesan mabar..." />
+                <button type="submit" class="btn btn-gold" style="padding:6px 12px; font-size:12px;">Kirim</button>
+              </form>
+            </div>
+            <button class="btn glass-panel" style="padding:8px 12px; font-size:12px;" onclick="UI.toggleChat()">
+              💬 Chat Mabar
+            </button>
           </div>
-          <button class="btn glass-panel" style="padding:10px 14px; font-size:13px;" onclick="UI.toggleChat()">
-            💬 Chat Mabar
+
+          <button id="btn-pass" class="btn btn-danger hidden" style="pointer-events:auto; padding:10px 18px; font-size:13px;" onclick="GameController.playerPass()">
+            ⏭ PASS GILIRAN
           </button>
         </div>
-
-        <button id="btn-pass" class="btn btn-danger hidden" style="pointer-events:auto; padding:12px 20px; font-size:14px;" onclick="GameController.playerPass()">
-          ⏭ PASS GILIRAN
-        </button>
       </div>
     </div>
   </section>
@@ -822,19 +1109,34 @@
     </div>
   </div>
 
+  <!-- Confirm Exit Table Modal -->
+  <div id="modal-exit-confirm" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel" style="max-width:360px; text-align:center;">
+      <div style="font-size:32px; margin-bottom:8px;">🚪</div>
+      <h3 style="color:var(--gold-300); font-size:18px; margin-bottom:8px;">Keluar dari Meja?</h3>
+      <p style="font-size:13px; color:#bfdbfe; line-height:1.5; margin-bottom:18px;">
+        Jika keluar di tengah ronde, kursi Anda akan dilanjutkan otomatis oleh AI Bot agar pemain lain tetap bisa bermain.
+      </p>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-glass" style="flex:1; padding:12px;" onclick="UI.closeModal('modal-exit-confirm')">Lanjut Main</button>
+        <button type="button" class="btn btn-danger" style="flex:1; padding:12px;" onclick="UI.closeModal('modal-exit-confirm'); GameController.leaveRoom();">Keluar Meja</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div id="modal-settings" class="modal-backdrop hidden">
     <div class="modal-card glass-panel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
         <h3 style="color:var(--gold-300); font-size:18px;">Pengaturan</h3>
-        <button class="btn btn-glass" style="padding:4px 10px;" onclick="UI.closeModal('modal-settings')">✕</button>
+        <button type="button" class="btn btn-glass" style="padding:4px 10px;" onclick="UI.closeModal('modal-settings')">✕</button>
       </div>
 
       <div class="form-group">
         <label>Nama Tampilan Pemain</label>
         <div style="display:flex; gap:8px;">
           <input id="set-username" class="input-field" maxlength="20" />
-          <button class="btn btn-gold" style="padding:0 16px;" onclick="UI.saveUsername()">Simpan</button>
+          <button type="button" class="btn btn-gold" style="padding:0 16px;" onclick="UI.saveUsername()">Simpan</button>
         </div>
       </div>
 
@@ -844,14 +1146,26 @@
       </div>
 
       <div class="form-group">
+        <label>Bantuan & Kontrol</label>
+        <label class="toggle-row">
+          <span>★ Rekomendasi Kartu Otomatis</span>
+          <input id="set-show-hints" type="checkbox" checked onchange="UI.toggleSetting('gaple_show_hints', this.checked)" />
+        </label>
+        <label class="toggle-row">
+          <span>📳 Getar saat Giliran (Mobile)</span>
+          <input id="set-vibrate" type="checkbox" checked onchange="UI.toggleSetting('gaple_vibrate', this.checked)" />
+        </label>
+      </div>
+
+      <div class="form-group">
         <label>Sudut Kamera Meja 3D</label>
         <div class="menu-row">
-          <button id="cam-btn-3d" class="btn btn-gold" style="padding:10px; font-size:13px;" onclick="Scene3D.setCameraMode('DYNAMIC_3D')">Perspektif 3D</button>
-          <button id="cam-btn-top" class="btn btn-glass" style="padding:10px; font-size:13px;" onclick="Scene3D.setCameraMode('TOP_DOWN')">Tampak Atas</button>
+          <button id="cam-btn-3d" type="button" class="btn btn-gold" style="padding:10px; font-size:13px;" onclick="Scene3D.setCameraMode('DYNAMIC_3D')">Perspektif 3D</button>
+          <button id="cam-btn-top" type="button" class="btn btn-glass" style="padding:10px; font-size:13px;" onclick="Scene3D.setCameraMode('TOP_DOWN')">Tampak Atas</button>
         </div>
       </div>
 
-      <button class="btn btn-glass" style="width:100%; padding:12px; margin-top:8px;" onclick="UI.closeModal('modal-settings')">Tutup</button>
+      <button type="button" class="btn btn-glass" style="width:100%; padding:12px; margin-top:8px;" onclick="UI.closeModal('modal-settings')">Tutup</button>
     </div>
   </div>
 
@@ -1193,9 +1507,10 @@
        2. PURE GAPLE GAME ENGINE (DECK, VALIDATOR, SNAKE LAYOUT, SCORING)
        ========================================================================= */
     const GapleEngine = (() => {
-      const TILE_LENGTH = 1.12;
-      const TILE_WIDTH = 0.58;
-      const MAX_X_EXTENT = 4.15;
+      // Ukuran presisi menyesuaikan dimensi fisik domino hasil bevel (0.53 x 1.05) agar menyatu rapat tanpa celah renggang
+      const TILE_LENGTH = 1.046;
+      const TILE_WIDTH = 0.526;
+      const TILE_GAP = 0.0;
 
       function createDeck() {
         const deck = [];
@@ -1251,6 +1566,69 @@
         return { legalIds, endsMap };
       }
 
+      // Evaluasi cerdas untuk rekomendasi kartu terbaik & pembedaan status kartu
+      function evaluateHandMoves(hand, leftEnd, rightEnd, isMyTurn) {
+        const statusMap = {};
+        if (!isMyTurn) {
+          hand.forEach((t) => { statusMap[t.id] = 'WAITING'; });
+          return { legalIds: [], endsMap: {}, statusMap, recommendedTileId: null, recommendedReason: '' };
+        }
+
+        const { legalIds, endsMap } = getLegalMoves(hand, leftEnd, rightEnd);
+
+        // Hitung frekuensi tiap angka (0-6) di tangan untuk strategi penguasaan angka
+        const freq = [0, 0, 0, 0, 0, 0, 0];
+        hand.forEach((t) => {
+          freq[t.left] += 1;
+          if (!t.isDouble) freq[t.right] += 1;
+        });
+
+        let bestTile = null;
+        let bestScore = -Infinity;
+        let bestReason = '';
+
+        hand.forEach((t) => {
+          if (!legalIds.includes(t.id)) {
+            statusMap[t.id] = 'UNPLAYABLE';
+            return;
+          }
+
+          statusMap[t.id] = 'PLAYABLE';
+          const pipSum = t.left + t.right;
+          const suitControl = (freq[t.left] + (t.isDouble ? freq[t.left] : freq[t.right])) * 4.5;
+          const doubleBonus = t.isDouble ? 18 : 0;
+          const flexBonus = (endsMap[t.id]?.length || 0) > 1 ? 3 : 0;
+          const score = pipSum + suitControl + doubleBonus + flexBonus;
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestTile = t;
+            if (t.isDouble) {
+              bestReason = `Buang Balak [${t.left}|${t.right}] lebih dulu`;
+            } else if (freq[t.left] >= 3 || freq[t.right] >= 3) {
+              const domNum = freq[t.left] >= freq[t.right] ? t.left : t.right;
+              bestReason = `Kuasai angka ${domNum} di tangan`;
+            } else if (pipSum >= 9) {
+              bestReason = `Buang poin besar (${pipSum} titik)`;
+            } else {
+              bestReason = `Langkah aman buka ujung`;
+            }
+          }
+        });
+
+        if (bestTile) {
+          statusMap[bestTile.id] = 'RECOMMENDED';
+        }
+
+        return {
+          legalIds,
+          endsMap,
+          statusMap,
+          recommendedTileId: bestTile ? bestTile.id : null,
+          recommendedReason: bestTile ? `[${bestTile.left}|${bestTile.right}] — ${bestReason}` : ''
+        };
+      }
+
       function resolveConnection(tile, targetVal) {
         if (targetVal === null) return { connectedValue: tile.left, openValue: tile.right };
         if (tile.left === targetVal) return { connectedValue: tile.left, openValue: tile.right };
@@ -1273,8 +1651,14 @@
         return 0;
       }
 
-      function getHalfSpan(tile) {
-        return (tile.isDouble ? TILE_WIDTH / 2 : TILE_LENGTH / 2) + 0.03;
+      function getOrientedExtents(isDouble, dirX) {
+        // Jika arah horizontal (dirX !== 0): balak berdiri vertikal, kartu biasa tidur horizontal
+        // Jika arah vertikal (dirX === 0): balak tidur horizontal, kartu biasa berdiri vertikal
+        const isVertical = dirX !== 0 ? isDouble : !isDouble;
+        return {
+          halfX: isVertical ? TILE_WIDTH / 2 : TILE_LENGTH / 2,
+          halfZ: isVertical ? TILE_LENGTH / 2 : TILE_WIDTH / 2
+        };
       }
 
       function computeRotationY(node, dirX, dirZ) {
@@ -1286,73 +1670,140 @@
         return leftIsConn ? Math.PI : 0;
       }
 
-      function layoutChain(rawNodes) {
+      // Susunan rantai kartu ujung-ke-ujung presisi dengan belokan L-corner rapat & auto-wrap mobile
+      function layoutChain(rawNodes, isPortrait = false) {
         if (!rawNodes || rawNodes.length === 0) return [];
-        const anchorIdx = Math.floor(rawNodes.length / 2);
+
+        // Gunakan kartu pertama yang diletakkan (isAnchor) sebagai titik pusat tetap (0, 0)
+        let anchorIdx = rawNodes.findIndex((n) => n && n.isAnchor);
+        if (anchorIdx === -1) {
+          // Fallback aman untuk data lama yang belum punya flag isAnchor
+          anchorIdx = rawNodes.findIndex((n) => n && n.tile && n.tile.isDouble);
+          if (anchorIdx === -1) anchorIdx = 0;
+        }
+
+        const maxX = isPortrait ? 2.12 : 4.25;
         const placed = new Array(rawNodes.length);
         const anchor = rawNodes[anchorIdx];
+        const anchorExt = getOrientedExtents(anchor.tile.isDouble, 1);
 
         placed[anchorIdx] = {
           ...anchor,
           worldX: 0,
           worldZ: 0,
-          rotationY: anchor.tile.isDouble ? 0 : Math.PI / 2
+          rotationY: anchor.tile.isDouble ? 0 : Math.PI / 2,
+          exitDirX: 1,
+          exitDirZ: 0
         };
 
-        let dirX = 1, dirZ = 0, curX = 0, curZ = 0;
-        let prevHalf = getHalfSpan(anchor.tile);
+        function traceBranch(indices, initialDirX) {
+          if (indices.length === 0) return;
 
-        for (let i = anchorIdx + 1; i < rawNodes.length; i++) {
-          const node = rawNodes[i];
-          const curHalf = getHalfSpan(node.tile);
-          let nx = curX + dirX * (prevHalf + curHalf);
-          let nz = curZ + dirZ * (prevHalf + curHalf);
+          let dirX = initialDirX;
+          let dirZ = 0;
+          let turnRemaining = 0;
+          let curX = 0;
+          let curZ = 0;
+          let prevExt = anchorExt;
 
-          if (dirX === 1 && nx > MAX_X_EXTENT) {
-            dirX = 0; dirZ = 1;
-            nx = curX;
-            nz = curZ + prevHalf + curHalf;
-          } else if (dirZ === 1 && nz > 1.7) {
-            dirX = -1; dirZ = 0;
-            nx = curX - (prevHalf + curHalf);
-            nz = curZ;
+          for (const idx of indices) {
+            const node = rawNodes[idx];
+            const isDouble = node.tile.isDouble;
+
+            // Cek apakah perlu berbelok 90° sebelum melewati batas meja
+            const nextStraightExt = getOrientedExtents(isDouble, dirX);
+            const projectedX = curX + dirX * (prevExt.halfX + TILE_GAP + nextStraightExt.halfX);
+            const hitSideWall = (dirX === 1 && projectedX > maxX) || (dirX === -1 && projectedX < -maxX);
+
+            if (dirX !== 0 && hitSideWall && !isDouble && turnRemaining === 0) {
+              // Cabang kanan berbelok ke bawah (+Z), cabang kiri berbelok ke atas (-Z)
+              const turnDirZ = initialDirX === 1 ? 1 : -1;
+              const vertExt = getOrientedExtents(false, 0);
+
+              // Ratakan tepi luar L-junction secara presisi tanpa celah & tanpa tumpang tindih
+              const nx = curX + dirX * (prevExt.halfX - vertExt.halfX);
+              const nz = curZ + turnDirZ * (prevExt.halfZ + TILE_GAP + vertExt.halfZ);
+
+              dirX = 0;
+              dirZ = turnDirZ;
+              turnRemaining = 1; // 1 kartu tambahan vertikal sebelum U-turn agar jarak antar baris lega
+
+              placed[idx] = {
+                ...node,
+                worldX: nx,
+                worldZ: nz,
+                rotationY: computeRotationY(node, dirX, dirZ),
+                exitDirX: dirX,
+                exitDirZ: dirZ
+              };
+              curX = nx;
+              curZ = nz;
+              prevExt = vertExt;
+              continue;
+            }
+
+            // Sedang bergerak vertikal di ujung meja
+            if (dirZ !== 0) {
+              if (turnRemaining > 0) {
+                turnRemaining--;
+              } else if (!isDouble) {
+                // U-turn kembali masuk sejajar meja dengan arah berlawanan
+                const reverseDirX = curX >= 0 ? -1 : 1;
+                const horizExt = getOrientedExtents(false, reverseDirX);
+
+                const nx = curX + reverseDirX * (prevExt.halfX + TILE_GAP + horizExt.halfX);
+                const nz = curZ + dirZ * (prevExt.halfZ - horizExt.halfZ);
+
+                dirX = reverseDirX;
+                dirZ = 0;
+
+                placed[idx] = {
+                  ...node,
+                  worldX: nx,
+                  worldZ: nz,
+                  rotationY: computeRotationY(node, dirX, dirZ),
+                  exitDirX: dirX,
+                  exitDirZ: dirZ
+                };
+                curX = nx;
+                curZ = nz;
+                prevExt = horizExt;
+                continue;
+              }
+            }
+
+            // Sambungan lurus standar (edge-to-edge presisi)
+            const curExt = getOrientedExtents(isDouble, dirX);
+            const nx = curX + dirX * (prevExt.halfX + TILE_GAP + curExt.halfX);
+            const nz = curZ + dirZ * (prevExt.halfZ + TILE_GAP + curExt.halfZ);
+
+            placed[idx] = {
+              ...node,
+              worldX: nx,
+              worldZ: nz,
+              rotationY: computeRotationY(node, dirX, dirZ),
+              exitDirX: dirX,
+              exitDirZ: dirZ
+            };
+            curX = nx;
+            curZ = nz;
+            prevExt = curExt;
           }
-
-          placed[i] = {
-            ...node,
-            worldX: nx,
-            worldZ: nz,
-            rotationY: computeRotationY(node, dirX, dirZ)
-          };
-          curX = nx; curZ = nz; prevHalf = curHalf;
         }
 
-        dirX = -1; dirZ = 0; curX = 0; curZ = 0;
-        prevHalf = getHalfSpan(anchor.tile);
+        const rightIndices = [];
+        for (let i = anchorIdx + 1; i < rawNodes.length; i++) rightIndices.push(i);
 
-        for (let i = anchorIdx - 1; i >= 0; i--) {
-          const node = rawNodes[i];
-          const curHalf = getHalfSpan(node.tile);
-          let nx = curX + dirX * (prevHalf + curHalf);
-          let nz = curZ + dirZ * (prevHalf + curHalf);
+        const leftIndices = [];
+        for (let i = anchorIdx - 1; i >= 0; i--) leftIndices.push(i);
 
-          if (dirX === -1 && nx < -MAX_X_EXTENT) {
-            dirX = 0; dirZ = -1;
-            nx = curX;
-            nz = curZ - (prevHalf + curHalf);
-          } else if (dirZ === -1 && nz < -1.7) {
-            dirX = 1; dirZ = 0;
-            nx = curX + (prevHalf + curHalf);
-            nz = curZ;
-          }
+        traceBranch(rightIndices, 1);
+        traceBranch(leftIndices, -1);
 
-          placed[i] = {
-            ...node,
-            worldX: nx,
-            worldZ: nz,
-            rotationY: computeRotationY(node, dirX, dirZ)
-          };
-          curX = nx; curZ = nz; prevHalf = curHalf;
+        // Pada ujung kiri (index 0), arah keluarnya berlawanan dengan dirX/dirZ jangkar jika index 0 == anchorIdx
+        if (anchorIdx === 0 && placed[0]) {
+          placed[0].exitDirX = -1;
+          placed[0].exitDirZ = 0;
         }
 
         return placed;
@@ -1368,6 +1819,7 @@
         dealFourHands,
         getLegalEnds,
         getLegalMoves,
+        evaluateHandMoves,
         resolveConnection,
         determineStarter,
         layoutChain,
@@ -1376,7 +1828,7 @@
     })();
 
     /* =========================================================================
-       3. THREE.JS 3D SCENE RENDERER (PERSPEKTIF RELATIF TERHADAP KURSI SENDIRI)
+       3. THREE.JS 3D SCENE RENDERER (OPTIMASI MOBILE, BEBAS BAYANGAN HITAM & RAPAT)
        ========================================================================= */
     const Scene3D = (() => {
       let renderer, scene, camera, raycaster, pointer;
@@ -1385,7 +1837,11 @@
       let isInitialized = false;
       let webglAvailable = true;
       let animItems = [];
+      let ghostMeshes = [];
       let interactiveObjects = [];
+      let lastViewCache = null;
+      let needsRender = true;
+      let lastGhostPulseAt = 0;
 
       const PIP_LAYOUTS = {
         0: [],
@@ -1397,53 +1853,152 @@
         6: [[-0.13, -0.15], [0.13, -0.15], [-0.13, 0], [0.13, 0], [-0.13, 0.15], [0.13, 0.15]]
       };
 
-      let tileBodyGeo, pipGeo, dividerGeo;
+      let tileBodyGeo, pipGeo, dividerGeo, handHitboxGeo, ghostHitboxGeo, glowGeo, contactRimGeo;
+      let sharedMats = null;
 
-      function createHexTexture() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext('2d');
+      function isMobileDevice() {
+        return window.innerWidth <= 820 || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
+      }
 
-        const grad = ctx.createRadialGradient(256, 256, 30, 256, 256, 360);
-        grad.addColorStop(0, '#2378e6');
-        grad.addColorStop(0.65, '#1554b3');
-        grad.addColorStop(1, '#0b3275');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 512, 512);
+      function markDirty() {
+        needsRender = true;
+      }
 
-        ctx.strokeStyle = 'rgba(147, 197, 253, 0.15)';
-        ctx.lineWidth = 2;
-        const r = 28;
-        const dx = r * 1.5;
-        const dy = r * Math.sqrt(3);
+      function ensureSharedMaterials() {
+        if (sharedMats) return sharedMats;
+        sharedMats = {
+          boardBody: new THREE.MeshStandardMaterial({
+            color: 0xfffef9,
+            roughness: 0.24,
+            metalness: 0.02
+          }),
+          faceDownBody: new THREE.MeshStandardMaterial({
+            color: 0xf8fafc,
+            roughness: 0.28,
+            metalness: 0.02
+          }),
+          recBody: new THREE.MeshStandardMaterial({
+            color: 0xfffbeb,
+            emissive: 0xd97706,
+            emissiveIntensity: 0.14,
+            roughness: 0.22,
+            metalness: 0.02
+          }),
+          playBody: new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            emissive: 0x059669,
+            emissiveIntensity: 0.10,
+            roughness: 0.22,
+            metalness: 0.02
+          }),
+          unplayBody: new THREE.MeshStandardMaterial({
+            color: 0x64748b,
+            roughness: 0.55,
+            metalness: 0.02
+          }),
+          divNormal: new THREE.MeshStandardMaterial({
+            color: 0x0f172a,
+            roughness: 0.35,
+            metalness: 0.2
+          }),
+          divDim: new THREE.MeshStandardMaterial({
+            color: 0x1e293b,
+            roughness: 0.45,
+            metalness: 0.1
+          }),
+          pipNormal: new THREE.MeshStandardMaterial({
+            color: 0xdc143c,
+            roughness: 0.2,
+            metalness: 0.05
+          }),
+          pipDim: new THREE.MeshStandardMaterial({
+            color: 0x883945,
+            roughness: 0.4,
+            metalness: 0.02
+          }),
+          glowSelected: new THREE.MeshBasicMaterial({
+            color: 0xf5d061,
+            transparent: true,
+            opacity: 0.52
+          }),
+          glowRec: new THREE.MeshBasicMaterial({
+            color: 0xfacc15,
+            transparent: true,
+            opacity: 0.34
+          }),
+          glowPlay: new THREE.MeshBasicMaterial({
+            color: 0x10b981,
+            transparent: true,
+            opacity: 0.24
+          }),
+          contactRim: new THREE.MeshBasicMaterial({
+            color: 0x3b1806,
+            transparent: true,
+            opacity: 0.14
+          }),
+          invisibleHit: new THREE.MeshBasicMaterial({
+            visible: false
+          })
+        };
+        return sharedMats;
+      }
 
-        for (let col = -1; col < 15; col++) {
-          for (let row = -1; row < 15; row++) {
-            const cx = col * dx;
-            const cy = row * dy + (col % 2 === 0 ? 0 : dy / 2);
+      // Generator Tekstur Meja Kayu Realistis (Adaptif 512px di Mobile agar ringan & cepat)
+      function createRealisticWoodTextures(isMobile) {
+        const texSize = isMobile ? 512 : 1024;
+        const colorCanvas = document.createElement('canvas');
+        colorCanvas.width = texSize;
+        colorCanvas.height = texSize;
+        const ctx = colorCanvas.getContext('2d');
+
+        ctx.fillStyle = '#73411e';
+        ctx.fillRect(0, 0, texSize, texSize);
+
+        const plankCount = 8;
+        const plankH = texSize / plankCount;
+        const fiberCount = isMobile ? 75 : 140;
+        const stepX = isMobile ? 64 : 48;
+
+        for (let p = 0; p < plankCount; p++) {
+          const y0 = p * plankH;
+          ctx.fillStyle = p % 2 === 0 ? 'rgba(42, 19, 6, 0.13)' : 'rgba(182, 118, 62, 0.12)';
+          ctx.fillRect(0, y0, texSize, plankH);
+
+          for (let i = 0; i < fiberCount; i++) {
+            const y = y0 + Math.random() * plankH;
+            const darkFiber = i % 3 === 0;
+            ctx.strokeStyle = darkFiber ? 'rgba(36, 15, 4, 0.22)' : 'rgba(160, 98, 48, 0.15)';
+            ctx.lineWidth = (isMobile ? 0.6 : 0.8) + Math.random() * 1.5;
+
             ctx.beginPath();
-            for (let i = 0; i < 6; i++) {
-              const ang = (Math.PI / 3) * i;
-              const x = cx + r * Math.cos(ang);
-              const y = cy + r * Math.sin(ang);
-              if (i === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
+            ctx.moveTo(0, y);
+            for (let x = 0; x <= texSize; x += stepX) {
+              const wave = Math.sin((x + p * 120) * 0.015) * (texSize / 280) + Math.cos(x * 0.04 + i) * 0.6;
+              ctx.lineTo(x, y + wave);
             }
-            ctx.closePath();
             ctx.stroke();
           }
+
+          ctx.fillStyle = 'rgba(22, 9, 2, 0.58)';
+          ctx.fillRect(0, y0, texSize, Math.max(2, Math.round(texSize / 360)));
         }
 
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(3, 2);
-        return tex;
+        const half = texSize / 2;
+        const vig = ctx.createRadialGradient(half, half, texSize * 0.14, half, half, texSize * 0.66);
+        vig.addColorStop(0, 'rgba(255, 222, 175, 0.10)');
+        vig.addColorStop(1, 'rgba(24, 10, 3, 0.32)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, texSize, texSize);
+
+        const map = new THREE.CanvasTexture(colorCanvas);
+        map.wrapS = THREE.RepeatWrapping;
+        map.wrapT = THREE.RepeatWrapping;
+        map.repeat.set(2, 1.4);
+        return map;
       }
 
       function createBeveledDominoGeometry() {
-        const w = 0.48, h = 1.0, r = 0.05;
+        const w = 0.48, h = 1.0, r = 0.048;
         const shape = new THREE.Shape();
         shape.moveTo(-w / 2 + r, -h / 2);
         shape.lineTo(w / 2 - r, -h / 2);
@@ -1458,7 +2013,7 @@
         const geo = new THREE.ExtrudeGeometry(shape, {
           depth: 0.11,
           bevelEnabled: true,
-          bevelSegments: 3,
+          bevelSegments: 2,
           steps: 1,
           bevelSize: 0.025,
           bevelThickness: 0.025
@@ -1469,43 +2024,57 @@
       }
 
       function buildDominoMesh(tile, opts = {}) {
-        const { faceDown = false, dimmed = false, selected = false, playable = false, userData = null } = opts;
+        const {
+          faceDown = false,
+          cardState = 'BOARD', // 'RECOMMENDED' | 'PLAYABLE' | 'UNPLAYABLE' | 'WAITING' | 'BOARD'
+          selected = false,
+          userData = null,
+          addTouchHitbox = false,
+          addContactRim = false
+        } = opts;
+
+        const mats = ensureSharedMaterials();
         const group = new THREE.Group();
 
-        const bodyMat = new THREE.MeshPhysicalMaterial({
-          color: dimmed ? 0x899ab3 : 0xf8fafc,
-          roughness: 0.15,
-          metalness: 0.04,
-          clearcoat: 0.9,
-          clearcoatRoughness: 0.1
-        });
+        const isRecommended = cardState === 'RECOMMENDED';
+        const isPlayable = cardState === 'PLAYABLE';
+        const isUnplayable = cardState === 'UNPLAYABLE';
 
+        let bodyMat = mats.boardBody;
+        if (faceDown) bodyMat = mats.faceDownBody;
+        else if (isRecommended) bodyMat = mats.recBody;
+        else if (isPlayable) bodyMat = mats.playBody;
+        else if (isUnplayable) bodyMat = mats.unplayBody;
+
+        // Tidak memakai castShadow / receiveShadow agar TIDAK ada bayangan hitam di atas kartu baru maupun kartu tetangga
         const bodyMesh = new THREE.Mesh(tileBodyGeo, bodyMat);
-        bodyMesh.castShadow = true;
-        bodyMesh.receiveShadow = true;
-        if (userData) bodyMesh.userData = userData;
+        bodyMesh.castShadow = false;
+        bodyMesh.receiveShadow = false;
+        if (userData && !addTouchHitbox) bodyMesh.userData = userData;
         group.add(bodyMesh);
 
-        if (selected) {
-          const glowGeo = new THREE.BoxGeometry(0.58, 0.14, 1.12);
-          const glowMat = new THREE.MeshBasicMaterial({ color: 0xf5d061, transparent: true, opacity: 0.45 });
+        // Bingkai kontak tipis hanya di bawah kartu meja agar menyatu alami dengan papan kayu
+        if (addContactRim) {
+          const rimMesh = new THREE.Mesh(contactRimGeo, mats.contactRim);
+          rimMesh.position.y = -0.074;
+          group.add(rimMesh);
+        }
+
+        // Aura lembut hanya saat kartu tangan dipilih atau playable
+        if (selected || isRecommended || isPlayable) {
+          const glowMat = selected ? mats.glowSelected : (isRecommended ? mats.glowRec : mats.glowPlay);
           const glowMesh = new THREE.Mesh(glowGeo, glowMat);
-          glowMesh.position.y = -0.01;
+          glowMesh.position.y = -0.062;
           group.add(glowMesh);
         }
 
         if (!faceDown) {
-          const divMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.4 });
+          const divMat = isUnplayable ? mats.divDim : mats.divNormal;
           const divMesh = new THREE.Mesh(dividerGeo, divMat);
           divMesh.position.y = 0.082;
           group.add(divMesh);
 
-          const pipMat = new THREE.MeshPhysicalMaterial({
-            color: dimmed ? 0x8c2d2d : 0xdc143c,
-            roughness: 0.12,
-            metalness: 0.1,
-            clearcoat: 1.0
-          });
+          const pipMat = isUnplayable ? mats.pipDim : mats.pipNormal;
 
           PIP_LAYOUTS[tile.left].forEach(([px, pz]) => {
             const p = new THREE.Mesh(pipGeo, pipMat);
@@ -1520,22 +2089,92 @@
           });
         }
 
-        if (playable && !selected) group.position.y += 0.04;
-        if (selected) group.position.y += 0.22;
+        // Elevasi halus kartu tangan
+        if (selected) {
+          group.position.y += 0.19;
+        } else if (isRecommended) {
+          group.position.y += 0.08;
+        } else if (isPlayable) {
+          group.position.y += 0.035;
+        } else if (isUnplayable) {
+          group.position.y -= 0.025;
+        }
 
-        return { group, hitMesh: bodyMesh };
+        let hitMesh = bodyMesh;
+        if (addTouchHitbox) {
+          hitMesh = new THREE.Mesh(handHitboxGeo, mats.invisibleHit);
+          if (userData) hitMesh.userData = userData;
+          group.add(hitMesh);
+        }
+
+        return { group, hitMesh };
+      }
+
+      // Kartu bayangan (ghost domino) transparan di kiri / kanan papan
+      function buildGhostDominoMesh(tile, userData) {
+        const mats = ensureSharedMaterials();
+        const group = new THREE.Group();
+
+        const bodyMat = new THREE.MeshBasicMaterial({
+          color: 0xfef08a,
+          transparent: true,
+          opacity: 0.44,
+          depthWrite: false
+        });
+        const bodyMesh = new THREE.Mesh(tileBodyGeo, bodyMat);
+        group.add(bodyMesh);
+
+        const divMat = new THREE.MeshBasicMaterial({
+          color: 0x92400e,
+          transparent: true,
+          opacity: 0.52,
+          depthWrite: false
+        });
+        const divMesh = new THREE.Mesh(dividerGeo, divMat);
+        divMesh.position.y = 0.082;
+        group.add(divMesh);
+
+        const pipMat = new THREE.MeshBasicMaterial({
+          color: 0xdc2626,
+          transparent: true,
+          opacity: 0.65,
+          depthWrite: false
+        });
+
+        PIP_LAYOUTS[tile.left].forEach(([px, pz]) => {
+          const p = new THREE.Mesh(pipGeo, pipMat);
+          p.position.set(px, 0.081, -0.25 + pz);
+          group.add(p);
+        });
+        PIP_LAYOUTS[tile.right].forEach(([px, pz]) => {
+          const p = new THREE.Mesh(pipGeo, pipMat);
+          p.position.set(px, 0.081, 0.25 + pz);
+          group.add(p);
+        });
+
+        // Hitbox sentuh luas agar mudah diklik/tap di desktop maupun HP
+        const hitMesh = new THREE.Mesh(ghostHitboxGeo, mats.invisibleHit);
+        hitMesh.userData = userData;
+        group.add(hitMesh);
+
+        return { group, hitMesh, materials: [bodyMat, divMat, pipMat] };
       }
 
       function init() {
         if (isInitialized) return webglAvailable;
         const container = document.getElementById('canvas-container');
+        const isMobile = isMobileDevice();
 
         try {
-          renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer = new THREE.WebGLRenderer({
+            antialias: !isMobile,
+            powerPreference: 'high-performance',
+            stencil: false
+          });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
           renderer.setSize(window.innerWidth, window.innerHeight);
-          renderer.shadowMap.enabled = true;
-          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          // ShadowMap dinonaktifkan total agar tidak pernah memunculkan bayangan hitam di atas kartu baru
+          renderer.shadowMap.enabled = false;
           container.appendChild(renderer.domElement);
         } catch (e) {
           webglAvailable = false;
@@ -1544,57 +2183,79 @@
         }
 
         scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x04142e);
+        scene.background = new THREE.Color(0x160b05);
 
         camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
         raycaster = new THREE.Raycaster();
         pointer = new THREE.Vector2();
 
-        const ambient = new THREE.AmbientLight(0xffffff, 0.65);
-        scene.add(ambient);
+        // Pencahayaan hangat merata dari atas tanpa bayangan hitam keras
+        const hemiLight = new THREE.HemisphereLight(0xfff9ee, 0x6b3a1c, 0.96);
+        scene.add(hemiLight);
 
-        const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
-        dirLight.position.set(4, 11, 5);
-        dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 1024;
-        dirLight.shadow.mapSize.height = 1024;
-        dirLight.shadow.camera.near = 1;
-        dirLight.shadow.camera.far = 25;
-        dirLight.shadow.camera.left = -8;
-        dirLight.shadow.camera.right = 8;
-        dirLight.shadow.camera.top = 6;
-        dirLight.shadow.camera.bottom = -6;
+        const dirLight = new THREE.DirectionalLight(0xfff4e0, 0.78);
+        dirLight.position.set(2.5, 12.5, 3.8);
+        dirLight.castShadow = false;
         scene.add(dirLight);
 
-        const rimLight = new THREE.PointLight(0x60a5fa, 0.55);
-        rimLight.position.set(-5, 6, -4);
-        scene.add(rimLight);
+        const warmFill = new THREE.PointLight(0xffca88, 0.35);
+        warmFill.position.set(-4.2, 7.0, -3.2);
+        scene.add(warmFill);
 
-        const tableTex = createHexTexture();
-        const tableMat = new THREE.MeshStandardMaterial({ map: tableTex, roughness: 0.6, metalness: 0.08 });
-        const tableMesh = new THREE.Mesh(new THREE.BoxGeometry(12.4, 0.16, 7.6), tableMat);
-        tableMesh.position.set(0, -0.08, 0);
-        tableMesh.receiveShadow = true;
+        const woodMap = createRealisticWoodTextures(isMobile);
+        const tableMat = new THREE.MeshStandardMaterial({
+          map: woodMap,
+          roughness: 0.42,
+          metalness: 0.03
+        });
+        const tableMesh = new THREE.Mesh(new THREE.BoxGeometry(12.6, 0.24, 7.8), tableMat);
+        tableMesh.position.set(0, -0.12, 0);
+        tableMesh.receiveShadow = false;
         scene.add(tableMesh);
 
-        const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.78, roughness: 0.22 });
-        const rims = [
-          { args: [12.76, 0.24, 0.24], pos: [0, 0.03, -3.88] },
-          { args: [12.76, 0.24, 0.24], pos: [0, 0.03, 3.88] },
-          { args: [0.24, 0.24, 7.52], pos: [-6.26, 0.03, 0] },
-          { args: [0.24, 0.24, 7.52], pos: [6.26, 0.03, 0] }
+        const mahoganyMat = new THREE.MeshStandardMaterial({
+          color: 0x3b1c0b,
+          roughness: 0.35,
+          metalness: 0.06
+        });
+        const goldInlayMat = new THREE.MeshStandardMaterial({
+          color: 0xd4af37,
+          metalness: 0.65,
+          roughness: 0.28
+        });
+
+        const rails = [
+          { args: [13.1, 0.32, 0.32], pos: [0, 0.06, -3.98] },
+          { args: [13.1, 0.32, 0.32], pos: [0, 0.06, 3.98] },
+          { args: [0.32, 0.32, 7.64], pos: [-6.39, 0.06, 0] },
+          { args: [0.32, 0.32, 7.64], pos: [6.39, 0.06, 0] }
         ];
-        rims.forEach(r => {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(...r.args), goldMat);
+        rails.forEach(r => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(...r.args), mahoganyMat);
           m.position.set(...r.pos);
-          m.castShadow = true;
-          m.receiveShadow = true;
+          scene.add(m);
+        });
+
+        const inlays = [
+          { args: [12.56, 0.02, 0.04], pos: [0, 0.005, -3.80] },
+          { args: [12.56, 0.02, 0.04], pos: [0, 0.005, 3.80] },
+          { args: [0.04, 0.02, 7.56], pos: [-6.21, 0.005, 0] },
+          { args: [0.04, 0.02, 7.56], pos: [6.21, 0.005, 0] }
+        ];
+        inlays.forEach(inl => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(...inl.args), goldInlayMat);
+          m.position.set(...inl.pos);
           scene.add(m);
         });
 
         tileBodyGeo = createBeveledDominoGeometry();
-        pipGeo = new THREE.SphereGeometry(0.042, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+        pipGeo = new THREE.SphereGeometry(0.042, isMobile ? 8 : 12, isMobile ? 6 : 8, 0, Math.PI * 2, 0, Math.PI / 2);
         dividerGeo = new THREE.BoxGeometry(0.4, 0.008, 0.02);
+        handHitboxGeo = new THREE.BoxGeometry(0.72, 0.55, 1.44);
+        ghostHitboxGeo = new THREE.BoxGeometry(0.88, 0.55, 1.48);
+        glowGeo = new THREE.BoxGeometry(0.55, 0.036, 1.07);
+        contactRimGeo = new THREE.BoxGeometry(0.545, 0.006, 1.065);
+        ensureSharedMaterials();
 
         boardGroup = new THREE.Group();
         boardGroup.position.set(0, 0.08, -0.15);
@@ -1605,19 +2266,32 @@
         scene.add(endMarkersGroup);
 
         handGroup = new THREE.Group();
-        handGroup.position.set(0, 0.35, 3.12);
+        handGroup.position.set(0, 0.38, 3.08);
         scene.add(handGroup);
 
         opponentsGroup = new THREE.Group();
         scene.add(opponentsGroup);
 
         updateCamera();
-        window.addEventListener('resize', onResize);
-        renderer.domElement.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('resize', onResize, { passive: true });
+        renderer.domElement.addEventListener('pointerdown', onPointerDown, { passive: false });
 
         isInitialized = true;
+        markDirty();
         animate();
         return true;
+      }
+
+      function isPortraitViewport() {
+        return (window.innerWidth / Math.max(1, window.innerHeight)) < 0.85;
+      }
+
+      // Hitung lebar setengah area meja yang terlihat kamera agar kartu lawan kiri/kanan tidak pernah terpotong di layar HP sempit
+      function getVisibleTableHalfWidth() {
+        if (!camera) return 3.2;
+        const dist = camera.position.length();
+        const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * dist;
+        return halfH * camera.aspect;
       }
 
       function updateCamera() {
@@ -1626,13 +2300,16 @@
         camera.aspect = aspect;
         const isPortrait = aspect < 0.85;
 
+        // Perluas FOV sedikit pada HP portrait sangat ramping (mis. 360x800) agar seluruh meja & kartu samping terlihat utuh
+        camera.fov = isPortrait ? (aspect < 0.56 ? 49 : 46) : 44;
+
         if (cameraMode === 'TOP_DOWN') {
-          camera.position.set(0, isPortrait ? 13.6 : 9.5, 0.55);
-          camera.lookAt(0, 0, 0.2);
+          camera.position.set(0, isPortrait ? 14.8 : 11.6, -0.35);
+          camera.lookAt(0, 0, -0.55);
         } else {
           if (isPortrait) {
-            camera.position.set(0, 11.4, 7.8);
-            camera.lookAt(0, 0, 0.45);
+            camera.position.set(0, 11.4, 7.85);
+            camera.lookAt(0, 0, 0.42);
           } else if (aspect < 1.35) {
             camera.position.set(0, 8.8, 6.3);
             camera.lookAt(0, 0, 0.35);
@@ -1642,16 +2319,24 @@
           }
         }
         camera.updateProjectionMatrix();
+        markDirty();
+        if (lastViewCache) updateSeatOverlays(lastViewCache);
       }
 
       function onResize() {
         if (!renderer) return;
         renderer.setSize(window.innerWidth, window.innerHeight);
         updateCamera();
+        if (lastViewCache) {
+          GameController.refreshLayoutOnResize();
+        }
       }
 
       function onPointerDown(ev) {
+        if (ev.isPrimary === false) return;
         if (!camera || interactiveObjects.length === 0) return;
+        if (ev.cancelable) ev.preventDefault();
+
         const rect = renderer.domElement.getBoundingClientRect();
         pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1661,14 +2346,15 @@
         if (hits.length > 0) {
           const data = hits[0].object.userData;
           if (data.type === 'HAND_TILE') {
-            GameController.onSelectHandTile(data.tileId);
-          } else if (data.type === 'BOARD_END') {
-            GameController.playSelectedToEnd(data.end);
+            GameController.onSelectHandTile(data.tileId, data.isLegal);
+          } else if (data.type === 'GHOST_TILE') {
+            GameController.playGhostMove(data.tileId, data.end);
           }
         }
       }
 
       function renderView(view) {
+        lastViewCache = view;
         if (!webglAvailable) {
           render2DFallback(view);
           return;
@@ -1680,15 +2366,22 @@
         });
         interactiveObjects = [];
         animItems = [];
+        ghostMeshes = [];
 
-        // 1. Kartu di Meja
+        const isPortrait = isPortraitViewport();
+        const tileScale = isPortrait ? 0.90 : 0.96;
+
+        // 1. Kartu di Meja (tersusun rapat ujung-ke-ujung tanpa bayangan hitam di atas kartu)
         view.board.forEach((node) => {
-          const { group } = buildDominoMesh(node.tile);
-          group.scale.setScalar(0.95);
+          const { group } = buildDominoMesh(node.tile, {
+            cardState: 'BOARD',
+            addContactRim: true
+          });
+          group.scale.setScalar(tileScale);
           group.rotation.set(0, node.rotationY, 0);
 
           if (node.tile.id === view.lastPlayedTileId) {
-            group.position.set(node.worldX, 0.55, node.worldZ);
+            group.position.set(node.worldX, 0.22, node.worldZ);
             animItems.push({ obj: group, targetY: 0 });
           } else {
             group.position.set(node.worldX, 0, node.worldZ);
@@ -1696,63 +2389,131 @@
           boardGroup.add(group);
         });
 
-        // 2. Penanda Ujung Kiri / Kanan saat kartu dipilih
+        // 2. Kartu Bayangan (Ghost Card) di Ujung Kiri / Kanan
         const isMyTurn = view.status === 'PLAYING' && view.currentTurn === view.mySeat;
-        if (isMyTurn && view.selectedTileId && view.board.length > 0) {
-          const ends = view.legalEndsMap[view.selectedTileId] || [];
-          const markerGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.06, 24);
-          const markerMat = new THREE.MeshStandardMaterial({
-            color: 0xf5d061,
-            emissive: 0xd4af37,
-            emissiveIntensity: 0.85,
-            transparent: true,
-            opacity: 0.88
-          });
+        const showHints = UI.getSetting('gaple_show_hints', true);
+        const previewTileId = view.selectedTileId || (showHints ? view.recommendedTileId : null);
 
-          if (ends.includes('LEFT')) {
-            const first = view.board[0];
-            const m = new THREE.Mesh(markerGeo, markerMat);
-            m.position.set(first.worldX - 0.82, 0.04, first.worldZ);
-            m.userData = { type: 'BOARD_END', end: 'LEFT' };
-            endMarkersGroup.add(m);
-            interactiveObjects.push(m);
-          }
-          if (ends.includes('RIGHT')) {
-            const last = view.board[view.board.length - 1];
-            const m = new THREE.Mesh(markerGeo, markerMat);
-            m.position.set(last.worldX + 0.82, 0.04, last.worldZ);
-            m.userData = { type: 'BOARD_END', end: 'RIGHT' };
-            endMarkersGroup.add(m);
-            interactiveObjects.push(m);
+        if (isMyTurn && previewTileId) {
+          const previewTile = view.myHand.find((t) => t.id === previewTileId);
+          const ends = view.legalEndsMap[previewTileId] || [];
+
+          if (previewTile && ends.length > 0) {
+            if (view.rawBoard.length === 0) {
+              const simNode = {
+                tile: previewTile,
+                connectedValue: previewTile.left,
+                openValue: previewTile.right,
+                playedBySeat: view.mySeat,
+                isAnchor: true
+              };
+              const simPlaced = GapleEngine.layoutChain([simNode], isPortrait);
+              const gp = simPlaced[0];
+              if (gp) {
+                const { group, hitMesh, materials } = buildGhostDominoMesh(previewTile, {
+                  type: 'GHOST_TILE',
+                  tileId: previewTile.id,
+                  end: 'RIGHT'
+                });
+                group.scale.setScalar(tileScale);
+                group.position.set(gp.worldX, 0.01, gp.worldZ);
+                group.rotation.set(0, gp.rotationY, 0);
+                endMarkersGroup.add(group);
+                interactiveObjects.push(hitMesh);
+                ghostMeshes.push(materials);
+              }
+            } else {
+              if (ends.includes('LEFT')) {
+                const { connectedValue, openValue } = GapleEngine.resolveConnection(previewTile, view.leftEnd);
+                const simRaw = [
+                  { tile: previewTile, connectedValue, openValue, playedBySeat: view.mySeat, isAnchor: false },
+                  ...view.rawBoard
+                ];
+                const simPlaced = GapleEngine.layoutChain(simRaw, isPortrait);
+                const gp = simPlaced[0];
+                if (gp) {
+                  const { group, hitMesh, materials } = buildGhostDominoMesh(previewTile, {
+                    type: 'GHOST_TILE',
+                    tileId: previewTile.id,
+                    end: 'LEFT'
+                  });
+                  group.scale.setScalar(tileScale);
+                  group.position.set(gp.worldX, 0.01, gp.worldZ);
+                  group.rotation.set(0, gp.rotationY, 0);
+                  endMarkersGroup.add(group);
+                  interactiveObjects.push(hitMesh);
+                  ghostMeshes.push(materials);
+                }
+              }
+
+              if (ends.includes('RIGHT')) {
+                const { connectedValue, openValue } = GapleEngine.resolveConnection(previewTile, view.rightEnd);
+                const simRaw = [
+                  ...view.rawBoard,
+                  { tile: previewTile, connectedValue, openValue, playedBySeat: view.mySeat, isAnchor: false }
+                ];
+                const simPlaced = GapleEngine.layoutChain(simRaw, isPortrait);
+                const gp = simPlaced[simPlaced.length - 1];
+                if (gp) {
+                  const { group, hitMesh, materials } = buildGhostDominoMesh(previewTile, {
+                    type: 'GHOST_TILE',
+                    tileId: previewTile.id,
+                    end: 'RIGHT'
+                  });
+                  group.scale.setScalar(tileScale);
+                  group.position.set(gp.worldX, 0.01, gp.worldZ);
+                  group.rotation.set(0, gp.rotationY, 0);
+                  endMarkersGroup.add(group);
+                  interactiveObjects.push(hitMesh);
+                  ghostMeshes.push(materials);
+                }
+              }
+            }
           }
         }
 
-        // 3. Kartu Tangan Pemain Utama (mySeat selalu tampil di bawah layar)
+        // 3. Kartu Tangan Pemain Utama (jarak rapat & selalu muat di lebar layar HP)
         const myHand = view.myHand;
-        const spacing = myHand.length > 6 ? 0.66 : 0.74;
-        const startX = -((myHand.length - 1) * spacing) / 2;
+        const visHalfW = getVisibleTableHalfWidth();
+        const maxPortraitHandSpan = Math.max(2.6, (visHalfW * 2) - 0.85);
+        const portraitStep = myHand.length > 1
+          ? Math.min(0.55, maxPortraitHandSpan / (myHand.length - 1))
+          : 0.55;
+        const baseSpacing = isPortrait
+          ? portraitStep
+          : (myHand.length > 6 ? 0.57 : 0.61);
+        const startX = -((myHand.length - 1) * baseSpacing) / 2;
 
         myHand.forEach((tile, idx) => {
           const isLegal = isMyTurn && view.legalTileIds.includes(tile.id);
           const isSelected = view.selectedTileId === tile.id;
+          let rawState = view.cardStatusMap?.[tile.id] || (isMyTurn ? (isLegal ? 'PLAYABLE' : 'UNPLAYABLE') : 'WAITING');
+          if (!showHints && rawState === 'RECOMMENDED') rawState = 'PLAYABLE';
+
           const { group, hitMesh } = buildDominoMesh(tile, {
-            playable: isLegal,
+            cardState: rawState,
             selected: isSelected,
-            dimmed: isMyTurn && !isLegal,
-            userData: isLegal ? { type: 'HAND_TILE', tileId: tile.id } : null
+            addTouchHitbox: true,
+            userData: { type: 'HAND_TILE', tileId: tile.id, isLegal }
           });
-          group.position.set(startX + idx * spacing, group.position.y, 0);
+
+          const scaleBoost = rawState === 'UNPLAYABLE' ? 0.97 : 1.01;
+          group.position.set(startX + idx * baseSpacing, group.position.y, 0);
           group.rotation.set(-0.38, 0, 0);
-          group.scale.setScalar(1.05);
+          group.scale.setScalar((isPortrait ? 0.92 : 1.02) * scaleBoost);
           handGroup.add(group);
-          if (isLegal) interactiveObjects.push(hitMesh);
+          if (isMyTurn) interactiveObjects.push(hitMesh);
         });
 
-        // 4. Kartu Tertutup 3 Lawan (Relatif terhadap mySeat: Kiri, Atas, Kanan)
+        // 4. Kartu Tertutup 3 Lawan (terkalibrasi terhadap frustum kamera agar tidak terpotong di HP)
+        const sideX = isPortrait ? Math.min(3.45, Math.max(2.35, visHalfW * 0.85)) : 5.25;
+        const topZ = cameraMode === 'TOP_DOWN' ? -2.92 : (isPortrait ? -2.65 : -3.05);
+        const sideStepZ = isPortrait ? 0.31 : 0.35;
+        const topStepX = isPortrait ? 0.33 : 0.37;
         const relSeats = [
-          { seatIdx: (view.mySeat + 1) % 4, anchor: [-5.3, 0.08, 0], rotY: Math.PI / 2, step: [0, 0, 0.42] },
-          { seatIdx: (view.mySeat + 2) % 4, anchor: [0, 0.08, -3.12], rotY: 0, step: [0.42, 0, 0] },
-          { seatIdx: (view.mySeat + 3) % 4, anchor: [5.3, 0.08, 0], rotY: -Math.PI / 2, step: [0, 0, 0.42] }
+          { seatIdx: (view.mySeat + 1) % 4, anchor: [-sideX, 0.08, 0], rotY: Math.PI / 2, step: [0, 0, sideStepZ] },
+          { seatIdx: (view.mySeat + 2) % 4, anchor: [0, 0.08, topZ], rotY: 0, step: [topStepX, 0, 0] },
+          { seatIdx: (view.mySeat + 3) % 4, anchor: [sideX, 0.08, 0], rotY: -Math.PI / 2, step: [0, 0, sideStepZ] }
         ];
 
         relSeats.forEach(cfg => {
@@ -1762,7 +2523,7 @@
           for (let i = 0; i < count; i++) {
             const f = offsetStart + i;
             const { group } = buildDominoMesh({ left: 0, right: 0 }, { faceDown: true });
-            group.scale.setScalar(0.6);
+            group.scale.setScalar(isPortrait ? 0.46 : 0.55);
             group.rotation.set(0, cfg.rotY, 0);
             group.position.set(
               cfg.anchor[0] + f * cfg.step[0],
@@ -1773,6 +2534,7 @@
           }
         });
 
+        markDirty();
         updateSeatOverlays(view);
       }
 
@@ -1780,25 +2542,32 @@
         const container = document.getElementById('seat-overlays');
         if (!camera || !container) return;
 
+        const isMobile = window.innerWidth <= 768;
+        const topBadgeZ = cameraMode === 'TOP_DOWN' ? -2.15 : -2.25;
         const worldAnchors = [
-          { seatIdx: (view.mySeat + 1) % 4, pos: new THREE.Vector3(-5.1, 0.65, 0) },
-          { seatIdx: (view.mySeat + 2) % 4, pos: new THREE.Vector3(0, 0.65, -3.35) },
-          { seatIdx: (view.mySeat + 3) % 4, pos: new THREE.Vector3(5.1, 0.65, 0) }
+          { seatIdx: (view.mySeat + 1) % 4, pos: new THREE.Vector3(-4.95, 0.65, 0), posClass: 'seat-left' },
+          { seatIdx: (view.mySeat + 2) % 4, pos: new THREE.Vector3(0, 0.65, topBadgeZ), posClass: 'seat-top' },
+          { seatIdx: (view.mySeat + 3) % 4, pos: new THREE.Vector3(4.95, 0.65, 0), posClass: 'seat-right' }
         ];
 
         container.innerHTML = '';
         worldAnchors.forEach(item => {
           const p = view.seats[item.seatIdx];
           if (!p) return;
-          const v = item.pos.clone().project(camera);
-          const x = (v.x * 0.5 + 0.5) * window.innerWidth;
-          const y = (-(v.y * 0.5) + 0.5) * window.innerHeight;
 
           const isActive = view.status === 'PLAYING' && view.currentTurn === item.seatIdx;
           const badge = document.createElement('div');
-          badge.className = 'seat-badge-3d' + (isActive ? ' active-turn' : '');
-          badge.style.left = `${Math.max(65, Math.min(window.innerWidth - 65, x))}px`;
-          badge.style.top = `${Math.max(85, Math.min(window.innerHeight - 120, y))}px`;
+          badge.className = `seat-badge-3d ${item.posClass}` + (isActive ? ' active-turn' : '');
+
+          if (!isMobile) {
+            const v = item.pos.clone().project(camera);
+            const x = (v.x * 0.5 + 0.5) * window.innerWidth;
+            const y = (-(v.y * 0.5) + 0.5) * window.innerHeight;
+            const minTop = item.posClass === 'seat-top' ? 104 : 96;
+            badge.style.left = `${Math.max(76, Math.min(window.innerWidth - 76, x))}px`;
+            badge.style.top = `${Math.max(minTop, Math.min(window.innerHeight - 120, y))}px`;
+          }
+
           badge.innerHTML = `
             <div>${p.isBot ? '🤖' : '🟢'} ${p.name} (${p.handCount ?? 0})</div>
             ${p.lastAction ? `<div class="seat-action-sub">${p.lastAction}</div>` : ''}
@@ -1807,18 +2576,39 @@
         });
       }
 
-      function animate() {
+      function animate(nowMs = 0) {
         requestAnimationFrame(animate);
-        for (let i = animItems.length - 1; i >= 0; i--) {
-          const it = animItems[i];
-          it.obj.position.y += (it.targetY - it.obj.position.y) * 0.22;
-          if (Math.abs(it.obj.position.y - it.targetY) < 0.005) {
-            it.obj.position.y = it.targetY;
-            animItems.splice(i, 1);
+        const gameScreen = document.getElementById('screen-game');
+        if (!gameScreen || gameScreen.classList.contains('hidden')) return;
+
+        if (animItems.length > 0) {
+          for (let i = animItems.length - 1; i >= 0; i--) {
+            const it = animItems[i];
+            it.obj.position.y += (it.targetY - it.obj.position.y) * 0.34;
+            if (Math.abs(it.obj.position.y - it.targetY) < 0.004) {
+              it.obj.position.y = it.targetY;
+              animItems.splice(i, 1);
+            }
           }
+          needsRender = true;
         }
-        if (renderer && scene && camera) {
+
+        // Denyut kartu bayangan dengan throttling (~14fps) agar GPU HP tetap dingin & bebas lag
+        if (ghostMeshes.length > 0 && nowMs - lastGhostPulseAt > 70) {
+          lastGhostPulseAt = nowMs;
+          const pulse = 0.38 + 0.14 * Math.sin(nowMs * 0.0038);
+          for (let i = 0; i < ghostMeshes.length; i++) {
+            const [bodyMat, divMat, pipMat] = ghostMeshes[i];
+            bodyMat.opacity = pulse;
+            divMat.opacity = pulse + 0.08;
+            pipMat.opacity = pulse + 0.18;
+          }
+          needsRender = true;
+        }
+
+        if (needsRender && renderer && scene && camera) {
           renderer.render(scene, camera);
+          needsRender = false;
         }
       }
 
@@ -1829,7 +2619,7 @@
         handEl.innerHTML = '';
 
         if (view.board.length === 0) {
-          chainEl.innerHTML = '<div style="color:#bfdbfe; font-size:14px;">Meja kosong — Letakkan kartu pertama</div>';
+          chainEl.innerHTML = '<div style="color:#fde68a; font-size:14px;">Meja kosong — Letakkan kartu pertama</div>';
         } else {
           view.board.forEach(node => {
             const div = document.createElement('div');
@@ -1840,13 +2630,21 @@
         }
 
         const isMyTurn = view.status === 'PLAYING' && view.currentTurn === view.mySeat;
+        const showHints = UI.getSetting('gaple_show_hints', true);
+
         view.myHand.forEach(tile => {
           const isLegal = isMyTurn && view.legalTileIds.includes(tile.id);
+          let st = view.cardStatusMap?.[tile.id] || (isMyTurn ? (isLegal ? 'PLAYABLE' : 'UNPLAYABLE') : 'WAITING');
+          if (!showHints && st === 'RECOMMENDED') st = 'PLAYABLE';
+
+          const stateClass = st === 'RECOMMENDED'
+            ? ' recommended'
+            : (st === 'PLAYABLE' ? ' playable' : (st === 'UNPLAYABLE' ? ' dimmed' : ''));
+
           const btn = document.createElement('button');
-          btn.className = 'hand-tile-2d' + (!isLegal ? ' dimmed' : '') + (view.selectedTileId === tile.id ? ' selected' : '');
-          btn.disabled = !isLegal;
+          btn.className = 'hand-tile-2d' + stateClass + (view.selectedTileId === tile.id ? ' selected' : '');
           btn.innerHTML = `<span>${tile.left}</span><div style="width:26px;height:2px;background:#cbd5e1"></div><span>${tile.right}</span>`;
-          btn.onclick = () => GameController.onSelectHandTile(tile.id);
+          btn.onclick = () => GameController.onSelectHandTile(tile.id, isLegal);
           handEl.appendChild(btn);
         });
       }
@@ -1854,11 +2652,14 @@
       return {
         init,
         renderView,
+        isPortraitViewport,
+        markDirty,
         setCameraMode(mode) {
           cameraMode = mode;
           document.getElementById('cam-btn-3d').className = mode === 'DYNAMIC_3D' ? 'btn btn-gold' : 'btn btn-glass';
           document.getElementById('cam-btn-top').className = mode === 'TOP_DOWN' ? 'btn btn-gold' : 'btn btn-glass';
           updateCamera();
+          if (lastViewCache) renderView(lastViewCache);
         }
       };
     })();
@@ -1879,8 +2680,15 @@
       let uiTimerInterval = null;
       let botActionTimer = null;
       let lastTurnNotifiedKey = '';
+      let turnLocalStartedAt = Date.now();
       let lastSoundTileId = '';
       let lastRoundModalKey = '';
+
+      let authPromiseCache = null;
+      let isJoiningRoom = false;
+      let isPlayingMove = false;
+      let autoTimeoutHandledKey = '';
+      let lastBotAttemptAt = 0;
 
       function generateRoomCode() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1892,9 +2700,13 @@
       }
 
       async function ensureReadyUser() {
-        if (!FirebaseService.user) {
-          await FirebaseService.initAuth();
+        if (FirebaseService.user) return FirebaseService.user;
+        if (!authPromiseCache) {
+          authPromiseCache = FirebaseService.initAuth().finally(() => {
+            authPromiseCache = null;
+          });
         }
+        await authPromiseCache;
         if (!FirebaseService.user) {
           UI.toast('Gagal terhubung ke Firebase Auth. Periksa pengaturan konsol Firebase.');
           return null;
@@ -1908,6 +2720,8 @@
         if (unsubChat) { unsubChat(); unsubChat = null; }
         if (uiTimerInterval) { clearInterval(uiTimerInterval); uiTimerInterval = null; }
         if (botActionTimer) { clearTimeout(botActionTimer); botActionTimer = null; }
+        isPlayingMove = false;
+        autoTimeoutHandledKey = '';
       }
 
       function subscribeToRoom(roomCode) {
@@ -1945,7 +2759,7 @@
           }
         );
 
-        // 2. Listener Kartu Pribadi (Hanya bisa dibaca oleh pemilik uid)
+        // 2. Listener Kartu Pribadi
         unsubHand = onSnapshot(
           handRef,
           (snap) => {
@@ -1980,19 +2794,18 @@
           log.scrollTop = log.scrollHeight;
         });
 
-        // Timer UI & Auto-Turn Guard setiap 500ms
+        // Timer UI, Bot Watchdog & Auto-Turn Timeout Guard setiap 400ms
         uiTimerInterval = setInterval(() => {
           if (!roomData || roomData.status !== 'PLAYING') return;
           updateTurnCountdown();
-          checkTimeoutAutoPlay();
-        }, 500);
+          void checkTimeoutAndBotWatchdog();
+        }, 400);
       }
 
       async function handleRoomSnapshot(room) {
         const uid = FirebaseService.user.uid;
         const mySeat = room.seats.findIndex((s) => s && s.uid === uid);
         if (mySeat === -1) {
-          // Pemain dikeluarkan atau tidak berada di kursi
           cleanupListeners();
           sessionStorage.removeItem('gaple_active_room');
           UI.showScreen('screen-home');
@@ -2015,28 +2828,35 @@
           AudioFX.playClack();
         }
 
-        const turnKey = `${room.roundNumber}_${room.currentTurn}_${room.rawBoard.length}_${room.consecutivePasses}`;
+        const turnKey = `${room.roundNumber}_${room.currentTurn}_${(room.rawBoard || []).length}_${room.consecutivePasses || 0}`;
         if (room.status === 'PLAYING' && turnKey !== lastTurnNotifiedKey) {
           lastTurnNotifiedKey = turnKey;
+          turnLocalStartedAt = Date.now();
           selectedTileId = null;
+          isPlayingMove = false;
+          autoTimeoutHandledKey = '';
 
           if (room.currentTurn === mySeat) {
             AudioFX.playChime();
+            if (UI.getSetting('gaple_vibrate', true) && navigator.vibrate) {
+              try { navigator.vibrate([70, 40, 70]); } catch {}
+            }
           }
 
-          // Jika giliran Bot dan kita adalah Host -> jalankan langkah Bot
+          // Jika giliran Bot dan kita adalah Host -> segera jalankan langkah Bot
           const activeSeatObj = room.seats[room.currentTurn];
           if (room.hostUid === uid && activeSeatObj && activeSeatObj.isBot) {
             if (botActionTimer) clearTimeout(botActionTimer);
+            lastBotAttemptAt = Date.now();
+            const targetSeat = room.currentTurn;
             botActionTimer = setTimeout(() => {
-              void executeBotTurn(room.currentTurn);
-            }, 1150);
+              void executeBotTurn(targetSeat);
+            }, 550);
           }
         }
 
         renderActiveGame();
 
-        // Jika ronde/pertandingan berakhir, finalisasi hasil (baca seluruh kartu yang kini terbuka)
         if (room.status === 'ROUND_END' || room.status === 'MATCH_END') {
           if (!room.roundResult && room.hostUid === uid) {
             await finalizeRoundOutcome(room);
@@ -2120,11 +2940,10 @@
         if (mySeat === -1) return;
 
         const isMyTurn = roomData.status === 'PLAYING' && roomData.currentTurn === mySeat;
-        const { legalIds, endsMap } = isMyTurn
-          ? GapleEngine.getLegalMoves(myHand, roomData.leftEnd, roomData.rightEnd)
-          : { legalIds: [], endsMap: {} };
+        const evalRes = GapleEngine.evaluateHandMoves(myHand, roomData.leftEnd, roomData.rightEnd, isMyTurn);
+        const { legalIds, endsMap, statusMap, recommendedTileId } = evalRes;
 
-        const placedBoard = GapleEngine.layoutChain(roomData.rawBoard || []);
+        const placedBoard = GapleEngine.layoutChain(roomData.rawBoard || [], Scene3D.isPortraitViewport());
 
         document.getElementById('hud-round').textContent = `RONDE ${roomData.roundNumber || 1}`;
         document.getElementById('hud-target').textContent = `TARGET ${roomData.rules?.targetScore || 100} POIN`;
@@ -2137,10 +2956,8 @@
           const isTurn = roomData.status === 'PLAYING' && roomData.currentTurn === idx;
           return `
             <div class="score-cell ${isMe ? 'is-me' : ''} ${isTurn ? 'is-turn' : ''}">
-              <div style="font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                ${isMe ? 'ANDA' : s.name}
-              </div>
-              <div style="font-size:15px; font-weight:900;">${s.score || 0}</div>
+              <div class="sc-name">${isMe ? 'ANDA' : s.name}</div>
+              <div class="sc-val">${s.score || 0}</div>
             </div>
           `;
         }).join('');
@@ -2150,14 +2967,41 @@
         const canPass = isMyTurn && legalIds.length === 0;
         document.getElementById('btn-pass').classList.toggle('hidden', !canPass);
 
-        const endChoiceBar = document.getElementById('hud-end-choices');
-        if (isMyTurn && selectedTileId) {
-          const ends = endsMap[selectedTileId] || [];
-          endChoiceBar.classList.toggle('hidden', ends.length <= 1);
-          document.getElementById('btn-play-left').textContent = `← Ujung Kiri (${roomData.leftEnd})`;
-          document.getElementById('btn-play-right').textContent = `Ujung Kanan (${roomData.rightEnd}) →`;
-        } else {
-          endChoiceBar.classList.add('hidden');
+        // Perbarui Quick-Play Action Bar di atas kartu tangan
+        const quickBar = document.getElementById('hud-quick-bar');
+        if (quickBar) {
+          const showHints = UI.getSetting('gaple_show_hints', true);
+          const activeTileId = selectedTileId || (isMyTurn && showHints ? recommendedTileId : null);
+          const activeEnds = activeTileId ? (endsMap[activeTileId] || []) : [];
+
+          if (isMyTurn && activeTileId && activeEnds.length > 0) {
+            const labelTxt = `[${activeTileId.replace('-', '|')}]`;
+            const isEmptyBoard = (roomData.rawBoard || []).length === 0;
+            if (isEmptyBoard || activeEnds.length === 1) {
+              const targetEnd = isEmptyBoard ? 'RIGHT' : activeEnds[0];
+              const dirLabel = isEmptyBoard ? 'Pasang Kartu' : (targetEnd === 'LEFT' ? '⬅ Pasang Kiri' : '➡ Pasang Kanan');
+              quickBar.innerHTML = `
+                <span class="quick-action-label">Kartu ${labelTxt}</span>
+                <button type="button" class="btn btn-gold quick-action-btn" onclick="GameController.playGhostMove('${activeTileId}', '${targetEnd}')">
+                  ✓ ${dirLabel}
+                </button>
+              `;
+            } else {
+              quickBar.innerHTML = `
+                <span class="quick-action-label">Pilih Ujung ${labelTxt}:</span>
+                <button type="button" class="btn btn-gold quick-action-btn" onclick="GameController.playGhostMove('${activeTileId}', 'LEFT')">
+                  ⬅ Kiri (${roomData.leftEnd})
+                </button>
+                <button type="button" class="btn btn-gold quick-action-btn" onclick="GameController.playGhostMove('${activeTileId}', 'RIGHT')">
+                  ➡ Kanan (${roomData.rightEnd})
+                </button>
+              `;
+            }
+            quickBar.classList.remove('hidden');
+          } else {
+            quickBar.classList.add('hidden');
+            quickBar.innerHTML = '';
+          }
         }
 
         Scene3D.renderView({
@@ -2165,13 +3009,28 @@
           mySeat,
           myHand,
           seats: roomData.seats,
+          rawBoard: roomData.rawBoard || [],
           board: placedBoard,
+          leftEnd: roomData.leftEnd,
+          rightEnd: roomData.rightEnd,
           currentTurn: roomData.currentTurn,
           selectedTileId,
           legalTileIds: legalIds,
           legalEndsMap: endsMap,
+          cardStatusMap: statusMap,
+          recommendedTileId,
           lastPlayedTileId: roomData.lastPlayedTileId
         });
+      }
+
+      function getRemainingTurnSeconds() {
+        if (!roomData) return 25;
+        const timeoutSec = roomData.rules?.turnTimeout || 25;
+        const serverElapsed = (Date.now() - (roomData.turnStartedAt || Date.now())) / 1000;
+        const localElapsed = (Date.now() - turnLocalStartedAt) / 1000;
+        // Gunakan selisih yang paling akurat namun tahan terhadap perbedaan jam antar perangkat
+        const effectiveElapsed = Math.max(0, Math.min(serverElapsed, localElapsed + 1.5));
+        return Math.max(0, Math.ceil(timeoutSec - effectiveElapsed));
       }
 
       function updateTurnCountdown() {
@@ -2185,24 +3044,77 @@
         const uid = FirebaseService.user.uid;
         const mySeat = roomData.seats.findIndex((s) => s && s.uid === uid);
         const isMyTurn = roomData.currentTurn === mySeat;
-        const timeoutSec = roomData.rules?.turnTimeout || 25;
-        const elapsed = Math.floor((Date.now() - (roomData.turnStartedAt || Date.now())) / 1000);
-        const rem = Math.max(0, timeoutSec - elapsed);
+        const rem = getRemainingTurnSeconds();
         const activeName = roomData.seats[roomData.currentTurn]?.name || 'Pemain';
 
         banner.className = 'turn-banner glass-panel' + (isMyTurn ? ' my-turn' : '');
         banner.textContent = isMyTurn
-          ? `Giliran Anda! (${rem}d)`
+          ? `Giliran Anda (${rem}d)`
           : `Giliran ${activeName} (${rem}d)`;
       }
 
-      async function checkTimeoutAutoPlay() {
-        if (!roomData || !FirebaseService.user) return;
-        if (roomData.hostUid !== FirebaseService.user.uid) return;
-        const timeoutSec = roomData.rules?.turnTimeout || 25;
-        const elapsed = (Date.now() - (roomData.turnStartedAt || Date.now())) / 1000;
-        if (elapsed >= timeoutSec + 2) {
-          await executeBotTurn(roomData.currentTurn);
+      async function checkTimeoutAndBotWatchdog() {
+        if (!roomData || !FirebaseService.user || roomData.status !== 'PLAYING') return;
+        const uid = FirebaseService.user.uid;
+        const mySeat = roomData.seats.findIndex((s) => s && s.uid === uid);
+        const curTurn = roomData.currentTurn;
+        const activeSeat = roomData.seats[curTurn];
+        if (!activeSeat) return;
+
+        const isHost = roomData.hostUid === uid;
+        const turnKey = `${roomData.roundNumber}_${curTurn}_${(roomData.rawBoard || []).length}_${roomData.consecutivePasses || 0}`;
+
+        // 1. Watchdog Bot: jika giliran Bot dan Host belum berhasil jalan setelah 2.4 detik, panggil ulang
+        if (isHost && activeSeat.isBot && !isPlayingMove) {
+          if (Date.now() - lastBotAttemptAt > 2400) {
+            lastBotAttemptAt = Date.now();
+            await executeBotTurn(curTurn);
+            return;
+          }
+        }
+
+        // 2. Auto-move / Auto-pass saat waktu habis (0d) agar tidak pernah ngestuck di satu pemain!
+        const rem = getRemainingTurnSeconds();
+        if (rem <= 0 && autoTimeoutHandledKey !== turnKey) {
+          // Kasus A: Giliran SAYA sendiri yang habis -> klien saya langsung otomatis jalan/pass
+          if (curTurn === mySeat && !isPlayingMove) {
+            autoTimeoutHandledKey = turnKey;
+            const evalRes = GapleEngine.evaluateHandMoves(myHand, roomData.leftEnd, roomData.rightEnd, true);
+            if (evalRes.legalIds.length > 0) {
+              const pickId = evalRes.recommendedTileId || evalRes.legalIds[0];
+              const pickEnd = (evalRes.endsMap[pickId] || ['RIGHT'])[0];
+              UI.toast('Waktu habis! Sistem menjalankan kartu otomatis.');
+              await commitPlayTile(mySeat, uid, myHand, pickId, pickEnd);
+            } else {
+              UI.toast('Waktu habis! Giliran otomatis dilewati.');
+              await commitPassTurn(mySeat);
+            }
+            return;
+          }
+
+          // Kasus B: Giliran lawan (Bot atau pemain lain yang AFK/offline) habis & saya Host -> Host paksa jalan/pass
+          const localElapsed = (Date.now() - turnLocalStartedAt) / 1000;
+          const timeoutSec = roomData.rules?.turnTimeout || 25;
+          if (isHost && localElapsed >= timeoutSec + 1 && !isPlayingMove) {
+            autoTimeoutHandledKey = turnKey;
+            if (activeSeat.isBot) {
+              await executeBotTurn(curTurn);
+            } else {
+              // Coba baca kartu pemain jika diizinkan rules; jika ditolak rules, langsung pass agar turn tetap lanjut!
+              try {
+                const handSnap = await getDoc(doc(db, 'rooms', currentRoomCode, 'hands', activeSeat.uid));
+                const seatHand = handSnap.exists() ? (handSnap.data().tiles || []) : [];
+                const { legalIds, endsMap } = GapleEngine.getLegalMoves(seatHand, roomData.leftEnd, roomData.rightEnd);
+                if (legalIds.length > 0) {
+                  await commitPlayTile(curTurn, activeSeat.uid, seatHand, legalIds[0], endsMap[legalIds[0]][0]);
+                } else {
+                  await commitPassTurn(curTurn);
+                }
+              } catch {
+                await commitPassTurn(curTurn);
+              }
+            }
+          }
         }
       }
 
@@ -2212,124 +3124,162 @@
         if (!seatObj) return;
 
         try {
-          const handSnap = await getDoc(doc(db, 'rooms', currentRoomCode, 'hands', seatObj.uid));
-          const seatHand = handSnap.exists() ? (handSnap.data().tiles || []) : [];
-          const { legalIds, endsMap } = GapleEngine.getLegalMoves(seatHand, roomData.leftEnd, roomData.rightEnd);
+          // Ambil kartu Bot langsung dari roomData.botHands (bebas error permission-denied subcollection!)
+          let seatHand = Array.isArray(roomData.botHands?.[seatIdx]) ? roomData.botHands[seatIdx] : null;
+          if (!seatHand) {
+            const handSnap = await getDoc(doc(db, 'rooms', currentRoomCode, 'hands', seatObj.uid));
+            seatHand = handSnap.exists() ? (handSnap.data().tiles || []) : [];
+          }
+
+          const evalRes = GapleEngine.evaluateHandMoves(seatHand, roomData.leftEnd, roomData.rightEnd, true);
+          const { legalIds, endsMap, recommendedTileId } = evalRes;
 
           if (legalIds.length === 0) {
             await commitPassTurn(seatIdx);
           } else {
-            const bestTile = seatHand
-              .filter((t) => legalIds.includes(t.id))
-              .sort((a, b) => (b.left + b.right) - (a.left + a.right))[0];
-            await commitPlayTile(seatIdx, seatObj.uid, seatHand, bestTile.id, endsMap[bestTile.id][0]);
+            const chosenId = recommendedTileId || legalIds[0];
+            const chosenEnd = (endsMap[chosenId] || ['RIGHT'])[0];
+            await commitPlayTile(seatIdx, seatObj.uid, seatHand, chosenId, chosenEnd, true);
           }
         } catch (err) {
-          console.warn('AutoTurn error:', err.message);
+          console.warn('BotTurn fallback pass:', err.message);
+          try { await commitPassTurn(seatIdx); } catch {}
         }
       }
 
-      async function commitPlayTile(seatIdx, seatUid, currentSeatHand, tileId, targetEnd) {
+      async function commitPlayTile(seatIdx, seatUid, currentSeatHand, tileId, targetEnd, isBotMove = false) {
+        if (isPlayingMove) return;
+        isPlayingMove = true;
         const roomRef = doc(db, 'rooms', currentRoomCode);
         const handRef = doc(db, 'rooms', currentRoomCode, 'hands', seatUid);
 
-        await runTransaction(db, async (tx) => {
-          const rSnap = await tx.get(roomRef);
-          if (!rSnap.exists()) throw new Error('Room tidak ditemukan.');
-          const r = rSnap.data();
+        try {
+          await runTransaction(db, async (tx) => {
+            const rSnap = await tx.get(roomRef);
+            if (!rSnap.exists()) throw new Error('Room tidak ditemukan.');
+            const r = rSnap.data();
 
-          if (r.status !== 'PLAYING') throw new Error('Ronde tidak aktif.');
-          if (r.currentTurn !== seatIdx) throw new Error('Bukan giliran kursi ini.');
+            if (r.status !== 'PLAYING') throw new Error('Ronde tidak aktif.');
+            if (r.currentTurn !== seatIdx) throw new Error('Bukan giliran kursi ini.');
 
-          const tileIndex = currentSeatHand.findIndex((t) => t.id === tileId);
-          if (tileIndex === -1) throw new Error('Kartu tidak valid.');
+            const sourceHand = isBotMove && Array.isArray(r.botHands?.[seatIdx])
+              ? r.botHands[seatIdx]
+              : currentSeatHand;
 
-          const tile = currentSeatHand[tileIndex];
-          const rawBoard = [...(r.rawBoard || [])];
-          const effectiveEnd = rawBoard.length === 0 ? 'RIGHT' : targetEnd;
-          const targetVal = rawBoard.length === 0
-            ? null
-            : (effectiveEnd === 'LEFT' ? r.leftEnd : r.rightEnd);
+            const tileIndex = sourceHand.findIndex((t) => t.id === tileId);
+            if (tileIndex === -1) throw new Error('Kartu tidak valid.');
 
-          const { connectedValue, openValue } = GapleEngine.resolveConnection(tile, targetVal);
-          const node = { tile, connectedValue, openValue, playedBySeat: seatIdx };
+            const tile = sourceHand[tileIndex];
+            const rawBoard = [...(r.rawBoard || [])];
+            const effectiveEnd = rawBoard.length === 0 ? 'RIGHT' : targetEnd;
+            const targetVal = rawBoard.length === 0
+              ? null
+              : (effectiveEnd === 'LEFT' ? r.leftEnd : r.rightEnd);
 
-          let nextLeftEnd = r.leftEnd;
-          let nextRightEnd = r.rightEnd;
+            const { connectedValue, openValue } = GapleEngine.resolveConnection(tile, targetVal);
+            const node = { tile, connectedValue, openValue, playedBySeat: seatIdx, isAnchor: rawBoard.length === 0 };
 
-          if (rawBoard.length === 0) {
-            rawBoard.push(node);
-            nextLeftEnd = tile.left;
-            nextRightEnd = tile.right;
-          } else if (effectiveEnd === 'LEFT') {
-            rawBoard.unshift(node);
-            nextLeftEnd = openValue;
-          } else {
-            rawBoard.push(node);
-            nextRightEnd = openValue;
-          }
+            let nextLeftEnd = r.leftEnd;
+            let nextRightEnd = r.rightEnd;
 
-          const updatedHand = currentSeatHand.filter((_, i) => i !== tileIndex);
-          const updatedSeats = r.seats.map((s, idx) =>
-            idx === seatIdx
-              ? { ...s, handCount: updatedHand.length, lastAction: `Main ${tile.id}` }
-              : s
-          );
+            if (rawBoard.length === 0) {
+              rawBoard.push(node);
+              nextLeftEnd = tile.left;
+              nextRightEnd = tile.right;
+            } else if (effectiveEnd === 'LEFT') {
+              rawBoard.unshift(node);
+              nextLeftEnd = openValue;
+            } else {
+              rawBoard.push(node);
+              nextRightEnd = openValue;
+            }
 
-          const isDominoOut = updatedHand.length === 0;
+            const updatedHand = sourceHand.filter((_, i) => i !== tileIndex);
+            const updatedSeats = r.seats.map((s, idx) =>
+              idx === seatIdx
+                ? { ...s, handCount: updatedHand.length, lastAction: `Main ${tile.id}` }
+                : s
+            );
 
-          tx.update(handRef, { tiles: updatedHand });
-          tx.update(roomRef, {
-            rawBoard,
-            leftEnd: nextLeftEnd,
-            rightEnd: nextRightEnd,
-            seats: updatedSeats,
-            lastPlayedTileId: tile.id,
-            consecutivePasses: 0,
-            currentTurn: isDominoOut ? seatIdx : (seatIdx + 1) % 4,
-            turnStartedAt: Date.now(),
-            status: isDominoOut ? 'ROUND_END' : 'PLAYING',
-            pendingEndReason: isDominoOut ? 'DOMINO_OUT' : null,
-            pendingWinnerSeat: isDominoOut ? seatIdx : null
+            const isDominoOut = updatedHand.length === 0;
+            const roomPatch = {
+              rawBoard,
+              leftEnd: nextLeftEnd,
+              rightEnd: nextRightEnd,
+              seats: updatedSeats,
+              lastPlayedTileId: tile.id,
+              consecutivePasses: 0,
+              currentTurn: isDominoOut ? seatIdx : (seatIdx + 1) % 4,
+              turnStartedAt: Date.now(),
+              status: isDominoOut ? 'ROUND_END' : 'PLAYING',
+              pendingEndReason: isDominoOut ? 'DOMINO_OUT' : null,
+              pendingWinnerSeat: isDominoOut ? seatIdx : null
+            };
+
+            if (isBotMove || r.seats[seatIdx]?.isBot) {
+              const nextBotHands = { ...(r.botHands || {}), [seatIdx]: updatedHand };
+              roomPatch.botHands = nextBotHands;
+            } else {
+              tx.update(handRef, { tiles: updatedHand });
+            }
+
+            tx.update(roomRef, roomPatch);
           });
-        });
+        } finally {
+          isPlayingMove = false;
+        }
       }
 
       async function commitPassTurn(seatIdx) {
+        if (isPlayingMove) return;
+        isPlayingMove = true;
         const roomRef = doc(db, 'rooms', currentRoomCode);
 
-        await runTransaction(db, async (tx) => {
-          const rSnap = await tx.get(roomRef);
-          if (!rSnap.exists()) return;
-          const r = rSnap.data();
+        try {
+          await runTransaction(db, async (tx) => {
+            const rSnap = await tx.get(roomRef);
+            if (!rSnap.exists()) return;
+            const r = rSnap.data();
 
-          if (r.status !== 'PLAYING' || r.currentTurn !== seatIdx) return;
+            if (r.status !== 'PLAYING' || r.currentTurn !== seatIdx) return;
 
-          const nextPasses = (r.consecutivePasses || 0) + 1;
-          const updatedSeats = r.seats.map((s, idx) =>
-            idx === seatIdx ? { ...s, lastAction: 'Pass' } : s
-          );
+            const nextPasses = (r.consecutivePasses || 0) + 1;
+            const updatedSeats = r.seats.map((s, idx) =>
+              idx === seatIdx ? { ...s, lastAction: 'Pass' } : s
+            );
 
-          const isGapleBlocked = nextPasses >= 4;
+            const isGapleBlocked = nextPasses >= 4;
 
-          tx.update(roomRef, {
-            seats: updatedSeats,
-            consecutivePasses: nextPasses,
-            currentTurn: isGapleBlocked ? seatIdx : (seatIdx + 1) % 4,
-            turnStartedAt: Date.now(),
-            status: isGapleBlocked ? 'ROUND_END' : 'PLAYING',
-            pendingEndReason: isGapleBlocked ? 'GAPLE_BLOCKED' : null,
-            pendingWinnerSeat: null
+            tx.update(roomRef, {
+              seats: updatedSeats,
+              consecutivePasses: nextPasses,
+              currentTurn: isGapleBlocked ? seatIdx : (seatIdx + 1) % 4,
+              turnStartedAt: Date.now(),
+              status: isGapleBlocked ? 'ROUND_END' : 'PLAYING',
+              pendingEndReason: isGapleBlocked ? 'GAPLE_BLOCKED' : null,
+              pendingWinnerSeat: null
+            });
           });
-        });
+        } finally {
+          isPlayingMove = false;
+        }
       }
 
       async function finalizeRoundOutcome(room) {
         try {
-          const handsDocs = await Promise.all(
-            room.seats.map((s) => getDoc(doc(db, 'rooms', currentRoomCode, 'hands', s.uid)))
+          const allHands = await Promise.all(
+            room.seats.map(async (s, idx) => {
+              if (s.isBot && Array.isArray(room.botHands?.[idx])) {
+                return room.botHands[idx];
+              }
+              try {
+                const d = await getDoc(doc(db, 'rooms', currentRoomCode, 'hands', s.uid));
+                return d.exists() ? (d.data().tiles || []) : [];
+              } catch {
+                return [];
+              }
+            })
           );
-          const allHands = handsDocs.map((d) => (d.exists() ? (d.data().tiles || []) : []));
           const pips = allHands.map((h) => GapleEngine.handPipSum(h));
 
           let winnerSeat = 0;
@@ -2359,7 +3309,7 @@
             const snap = await tx.get(roomRef);
             if (!snap.exists()) return;
             const latest = snap.data();
-            if (latest.roundResult) return; // Sudah difinalisasi
+            if (latest.roundResult) return;
 
             const updatedSeats = latest.seats.map((s, idx) =>
               idx === winnerSeat ? { ...s, score: (s.score || 0) + wonPoints } : s
@@ -2424,7 +3374,6 @@
           `;
         }).join('');
 
-        // Update statistik pribadi ke Firestore
         const iWonRound = res.winnerSeat === mySeat;
         await FirebaseService.updateProfileStats({
           totalPoints: iWonRound ? res.wonPoints : 0,
@@ -2464,13 +3413,19 @@
 
         const batch = writeBatch(db);
         const roomRef = doc(db, 'rooms', room.roomCode);
+        const nextRoundNum = (resetScores ? 0 : (room.roundNumber || 0)) + 1;
+        const botHands = {};
 
         room.seats.forEach((seat, idx) => {
-          const hRef = doc(db, 'rooms', room.roomCode, 'hands', seat.uid);
-          batch.set(hRef, {
-            tiles: hands[idx],
-            roundNumber: (resetScores ? 0 : (room.roundNumber || 0)) + 1
-          });
+          if (seat.isBot) {
+            botHands[idx] = hands[idx];
+          } else {
+            const hRef = doc(db, 'rooms', room.roomCode, 'hands', seat.uid);
+            batch.set(hRef, {
+              tiles: hands[idx],
+              roundNumber: nextRoundNum
+            });
+          }
         });
 
         const nextSeats = room.seats.map((s) => ({
@@ -2482,8 +3437,9 @@
 
         batch.update(roomRef, {
           status: 'PLAYING',
-          roundNumber: (resetScores ? 0 : (room.roundNumber || 0)) + 1,
+          roundNumber: nextRoundNum,
           seats: nextSeats,
+          botHands,
           rawBoard: [],
           leftEnd: null,
           rightEnd: null,
@@ -2503,11 +3459,16 @@
         getRoomCode: () => currentRoomCode,
 
         async quickPlay() {
-          const user = await ensureReadyUser();
-          if (!user) return;
+          if (isJoiningRoom) return;
+          isJoiningRoom = true;
+          const btn = document.getElementById('btn-play-online');
+          if (btn) btn.classList.add('is-busy');
 
-          UI.toast('Mencari meja publik...');
           try {
+            const user = await ensureReadyUser();
+            if (!user) return;
+
+            UI.toast('Mencari meja publik...');
             const q = query(
               collection(db, 'rooms'),
               where('isPublic', '==', true),
@@ -2520,12 +3481,13 @@
               const data = docSnap.data();
               const emptyIdx = (data.seats || []).findIndex((s) => s === null);
               if (emptyIdx !== -1) {
+                isJoiningRoom = false;
                 await this.joinRoomByCode(docSnap.id);
                 return;
               }
             }
 
-            // Jika belum ada room kosong, buat room publik baru
+            isJoiningRoom = false;
             await this.createRoom({
               firstTurnRule: 'balak_6',
               targetScore: 100,
@@ -2534,6 +3496,9 @@
             });
           } catch (err) {
             UI.toast('Gagal matchmaking: ' + err.message);
+          } finally {
+            isJoiningRoom = false;
+            if (btn) btn.classList.remove('is-busy');
           }
         },
 
@@ -2547,30 +3512,33 @@
         },
 
         async createRoom({ firstTurnRule, targetScore, turnTimeout, isPublic }) {
-          const user = await ensureReadyUser();
-          if (!user) return;
-
-          const code = generateRoomCode();
-          const roomRef = doc(db, 'rooms', code);
-
-          const hostSeat = {
-            uid: user.uid,
-            name: FirebaseService.profile.name,
-            isBot: false,
-            isReady: true,
-            handCount: 0,
-            score: 0,
-            lastAction: ''
-          };
-
+          if (isJoiningRoom) return;
+          isJoiningRoom = true;
           try {
-            await setDoc(roomRef, {
+            const user = await ensureReadyUser();
+            if (!user) return;
+
+            const code = generateRoomCode();
+            const roomRef = doc(db, 'rooms', code);
+
+            const hostSeat = {
+              uid: user.uid,
+              name: FirebaseService.profile.name,
+              isBot: false,
+              isReady: true,
+              handCount: 0,
+              score: 0,
+              lastAction: ''
+            };
+
+            const initialRoom = {
               roomCode: code,
               hostUid: user.uid,
               isPublic: Boolean(isPublic),
               status: 'WAITING',
               rules: { firstTurnRule, targetScore, turnTimeout },
               seats: [hostSeat, null, null, null],
+              botHands: {},
               memberUids: [user.uid],
               roundNumber: 0,
               rawBoard: [],
@@ -2579,12 +3547,21 @@
               currentTurn: 0,
               consecutivePasses: 0,
               createdAt: serverTimestamp()
-            });
+            };
 
+            // Tampilkan lobby seketika (0ms delay) sambil menyimpan ke Firestore
+            roomData = initialRoom;
+            UI.showScreen('screen-lobby');
+            renderLobby(initialRoom, 0);
+
+            await setDoc(roomRef, initialRoom);
             trackEvent('create_room', { room_code: code });
             subscribeToRoom(code);
           } catch (err) {
+            UI.showScreen('screen-home');
             UI.toast('Gagal membuat room: ' + err.message);
+          } finally {
+            isJoiningRoom = false;
           }
         },
 
@@ -2599,22 +3576,52 @@
         },
 
         async joinRoomByCode(rawCode) {
-          const user = await ensureReadyUser();
-          if (!user) return;
-
-          const code = rawCode.trim().toUpperCase();
-          const roomRef = doc(db, 'rooms', code);
+          if (isJoiningRoom) return;
+          isJoiningRoom = true;
+          UI.toast('Bergabung ke room...');
 
           try {
+            const user = await ensureReadyUser();
+            if (!user) return;
+
+            const code = rawCode.trim().toUpperCase();
+            const roomRef = doc(db, 'rooms', code);
+
+            // Langkah 1: Cek cepat dengan getDoc sebelum transaksi agar tidak perlu retry lama
+            const preSnap = await getDoc(roomRef);
+            if (!preSnap.exists()) {
+              throw new Error('Room tidak ditemukan atau sudah tutup.');
+            }
+            const preData = preSnap.data();
+            const existingPreIdx = (preData.seats || []).findIndex((s) => s && s.uid === user.uid);
+            if (existingPreIdx !== -1) {
+              // Reconnect instan tanpa write ulang ke Firestore
+              roomData = preData;
+              if (preData.status === 'WAITING') {
+                UI.showScreen('screen-lobby');
+                renderLobby(preData, existingPreIdx);
+              }
+              subscribeToRoom(code);
+              return;
+            }
+
+            if (preData.status !== 'WAITING') {
+              throw new Error('Pertandingan di room ini sudah berjalan.');
+            }
+
+            const preEmptyIdx = (preData.seats || []).findIndex((s) => s === null);
+            if (preEmptyIdx === -1) {
+              throw new Error('Room sudah penuh (4/4 pemain).');
+            }
+
+            // Langkah 2: Update kursi secara atomik & langsung buka layar lobby
             await runTransaction(db, async (tx) => {
               const snap = await tx.get(roomRef);
               if (!snap.exists()) throw new Error('Room tidak ditemukan atau sudah tutup.');
               const r = snap.data();
 
               const existingIdx = (r.seats || []).findIndex((s) => s && s.uid === user.uid);
-              if (existingIdx !== -1) {
-                return; // Reconnect ke kursi yang sama
-              }
+              if (existingIdx !== -1) return;
 
               if (r.status !== 'WAITING') {
                 throw new Error('Pertandingan di room ini sudah berjalan.');
@@ -2647,85 +3654,127 @@
             subscribeToRoom(code);
           } catch (err) {
             UI.toast(err.message);
+          } finally {
+            isJoiningRoom = false;
           }
         },
 
         async toggleReady() {
-          if (!roomData || !FirebaseService.user) return;
+          if (!roomData || !FirebaseService.user || !currentRoomCode) return;
           const uid = FirebaseService.user.uid;
-          const roomRef = doc(db, 'rooms', currentRoomCode);
+          const mySeat = roomData.seats.findIndex((s) => s && s.uid === uid);
+          if (mySeat === -1) return;
 
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(roomRef);
-            if (!snap.exists()) return;
-            const r = snap.data();
-            const nextSeats = r.seats.map((s) =>
-              s && s.uid === uid ? { ...s, isReady: !s.isReady } : s
-            );
-            tx.update(roomRef, { seats: nextSeats });
-          });
+          // Optimistic UI update (0ms respons saat tombol diklik)
+          const nextSeats = roomData.seats.map((s, idx) =>
+            idx === mySeat ? { ...s, isReady: !s.isReady } : s
+          );
+          roomData = { ...roomData, seats: nextSeats };
+          renderLobby(roomData, mySeat);
+
+          try {
+            await updateDoc(doc(db, 'rooms', currentRoomCode), { seats: nextSeats });
+          } catch (err) {
+            console.warn('toggleReady sync warning:', err.message);
+          }
         },
 
         async fillEmptySeatsWithBots() {
-          if (!roomData || !FirebaseService.user) return;
+          if (!roomData || !FirebaseService.user || !currentRoomCode) return;
           if (roomData.hostUid !== FirebaseService.user.uid) return;
 
           const botNames = ['Bima_AI', 'Sari_AI', 'Raka_AI', 'Dewi_AI'];
-          const roomRef = doc(db, 'rooms', currentRoomCode);
+          const nextSeats = roomData.seats.map((s, idx) =>
+            s === null
+              ? {
+                  uid: `bot_${currentRoomCode}_${idx}`,
+                  name: botNames[idx],
+                  isBot: true,
+                  isReady: true,
+                  handCount: 0,
+                  score: 0,
+                  lastAction: ''
+                }
+              : s
+          );
 
-          await runTransaction(db, async (tx) => {
-            const snap = await tx.get(roomRef);
-            if (!snap.exists()) return;
-            const r = snap.data();
-            const nextSeats = r.seats.map((s, idx) =>
-              s === null
-                ? {
-                    uid: `bot_${currentRoomCode}_${idx}`,
-                    name: botNames[idx],
-                    isBot: true,
-                    isReady: true,
-                    handCount: 0,
-                    score: 0,
-                    lastAction: ''
-                  }
-                : s
-            );
-            tx.update(roomRef, { seats: nextSeats });
-          });
+          // Optimistic UI update (0ms respons)
+          const mySeat = nextSeats.findIndex((s) => s && s.uid === FirebaseService.user.uid);
+          roomData = { ...roomData, seats: nextSeats };
+          if (mySeat !== -1) renderLobby(roomData, mySeat);
+
+          try {
+            await updateDoc(doc(db, 'rooms', currentRoomCode), { seats: nextSeats });
+          } catch (err) {
+            UI.toast('Gagal menambahkan bot: ' + err.message);
+          }
         },
 
         async hostStartMatch() {
           if (!roomData || !FirebaseService.user) return;
           if (roomData.hostUid !== FirebaseService.user.uid) return;
-          await dealAndStartRound(roomData, true);
+          const btn = document.getElementById('btn-start-match');
+          if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Membagikan Kartu...';
+          }
+          try {
+            await dealAndStartRound(roomData, true);
+          } catch (err) {
+            UI.toast('Gagal memulai pertandingan: ' + err.message);
+            if (btn) btn.disabled = false;
+          }
+        },
+
+        refreshLayoutOnResize() {
+          if (roomData && roomData.status !== 'WAITING') {
+            renderActiveGame();
+          }
         },
 
         onSelectHandTile(tileId) {
           if (!roomData || !FirebaseService.user || roomData.status !== 'PLAYING') return;
           const mySeat = roomData.seats.findIndex((s) => s && s.uid === FirebaseService.user.uid);
-          if (roomData.currentTurn !== mySeat) return;
+          if (roomData.currentTurn !== mySeat) {
+            UI.toast('Tunggu giliran Anda!');
+            return;
+          }
 
           const { endsMap } = GapleEngine.getLegalMoves(myHand, roomData.leftEnd, roomData.rightEnd);
           const ends = endsMap[tileId] || [];
-          if (ends.length === 0) return;
+          if (ends.length === 0) {
+            AudioFX.playPass();
+            if (UI.getSetting('gaple_vibrate', true) && navigator.vibrate) {
+              try { navigator.vibrate(45); } catch {}
+            }
+            UI.toast(`Kartu [${tileId.replace('-', '|')}] tidak cocok dengan ujung meja (${roomData.leftEnd} / ${roomData.rightEnd}).`);
+            return;
+          }
 
-          if (ends.length === 1 || (roomData.rawBoard || []).length === 0) {
+          // Jika meja kosong atau kartu sudah dipilih sebelumnya dan hanya punya 1 ujung -> langsung mainkan
+          if ((roomData.rawBoard || []).length === 0 || (selectedTileId === tileId && ends.length === 1)) {
+            selectedTileId = null;
             void commitPlayTile(mySeat, FirebaseService.user.uid, myHand, tileId, ends[0]);
             return;
           }
 
+          // Tampilkan kartu bayangan (ghost card) di kanan / kiri papan
           selectedTileId = selectedTileId === tileId ? null : tileId;
           renderActiveGame();
         },
 
-        playSelectedToEnd(end) {
-          if (!roomData || !selectedTileId || !FirebaseService.user) return;
+        playGhostMove(tileId, end) {
+          if (!roomData || !FirebaseService.user || roomData.status !== 'PLAYING') return;
           const mySeat = roomData.seats.findIndex((s) => s && s.uid === FirebaseService.user.uid);
           if (roomData.currentTurn !== mySeat) return;
 
-          const tileToPlay = selectedTileId;
           selectedTileId = null;
-          void commitPlayTile(mySeat, FirebaseService.user.uid, myHand, tileToPlay, end);
+          void commitPlayTile(mySeat, FirebaseService.user.uid, myHand, tileId, end);
+        },
+
+        playSelectedToEnd(end) {
+          if (!roomData || !selectedTileId || !FirebaseService.user) return;
+          this.playGhostMove(selectedTileId, end);
         },
 
         async playerPass() {
@@ -2762,6 +3811,7 @@
         async leaveRoom() {
           const code = currentRoomCode;
           const uid = FirebaseService.user?.uid;
+          const savedHand = [...myHand];
           cleanupListeners();
           sessionStorage.removeItem('gaple_active_room');
           UI.closeModal('modal-round-end');
@@ -2791,13 +3841,18 @@
                   });
                 }
               } else {
-                // Jika keluar di tengah pertandingan, ubah kursi menjadi AI Bot agar 3 teman tetap lanjut
+                const leavingIdx = r.seats.findIndex((s) => s && s.uid === uid);
                 const nextSeats = r.seats.map((s) =>
                   s && s.uid === uid ? { ...s, isBot: true, name: `${s.name} (AI)` } : s
                 );
                 const remainingHumans = nextSeats.filter((s) => s && !s.isBot);
+                const nextBotHands = { ...(r.botHands || {}) };
+                if (leavingIdx !== -1 && savedHand.length > 0) {
+                  nextBotHands[leavingIdx] = savedHand;
+                }
                 tx.update(roomRef, {
                   seats: nextSeats,
+                  botHands: nextBotHands,
                   hostUid:
                     r.hostUid === uid && remainingHumans.length > 0
                       ? remainingHumans[0].uid
@@ -2861,8 +3916,24 @@
         toggleChat() {
           document.getElementById('hud-chat-box').classList.toggle('hidden');
         },
+        getSetting(key, defaultVal = true) {
+          const raw = localStorage.getItem(key);
+          if (raw === null) return defaultVal;
+          return raw === 'true';
+        },
+        toggleSetting(key, val) {
+          localStorage.setItem(key, String(Boolean(val)));
+          GameController.refreshLayoutOnResize();
+        },
+        confirmLeaveTable() {
+          this.openModal('modal-exit-confirm');
+        },
         openSettings() {
           document.getElementById('set-username').value = FirebaseService.profile.name;
+          const hintChk = document.getElementById('set-show-hints');
+          const vibChk = document.getElementById('set-vibrate');
+          if (hintChk) hintChk.checked = this.getSetting('gaple_show_hints', true);
+          if (vibChk) vibChk.checked = this.getSetting('gaple_vibrate', true);
           this.openModal('modal-settings');
         },
         async saveUsername() {
@@ -2956,6 +4027,14 @@
     window.Scene3D = Scene3D;
     window.AudioFX = AudioFX;
     window.FirebaseService = FirebaseService;
+
+    // Segarkan timer, watchdog, dan kanvas 3D seketika saat pengguna mobile kembali membuka tab/layar
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        GameController.refreshLayoutOnResize();
+        Scene3D.markDirty();
+      }
+    });
 
     // Auto-Login Firebase & Auto-Join dari URL (?room=XXXXXX) atau Reconnect
     (async () => {
